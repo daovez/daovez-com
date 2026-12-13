@@ -1,0 +1,61 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NoteCard from '../../components/NoteCard.astro';
+import { render } from 'astro:content';
+import { publicNotes, labels, formatDate } from '../../lib/notes';
+export async function getStaticPaths() {
+  const notes = await publicNotes();
+  return notes.map(note => ({ params: { id: note.data.slug }, props: { note, related: notes.filter(other => other.id !== note.id && (other.data.category === note.data.category || other.data.technology === note.data.technology)).sort((a, b) => Number(b.data.technology === note.data.technology) - Number(a.data.technology === note.data.technology)).slice(0,3) } }));
+}
+const { note, related } = Astro.props;
+const { Content, headings } = await render(note);
+const { title, description, category, technology, publishedAt, updatedAt, tags, level } = note.data;
+const technologyUrl = category === 'programacion' && technology === 'Java' ? '/apuntes/tecnologias/java' : `/apuntes?categoria=${category}&tecnologia=${encodeURIComponent(technology)}`;
+const contents = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
+const canonical = new URL(`/apuntes/${note.data.slug}`, Astro.site).href;
+const structuredData = { '@context': 'https://schema.org', '@type': 'TechArticle', headline: title, description, datePublished: publishedAt.toISOString(), dateModified: (updatedAt ?? publishedAt).toISOString(), mainEntityOfPage: canonical, inLanguage: 'es' };
+---
+<BaseLayout title={title} description={description}>
+  <Fragment slot="head">
+    <meta property="og:type" content="article" />
+    <meta property="article:published_time" content={publishedAt.toISOString()} />
+    {updatedAt && <meta property="article:modified_time" content={updatedAt.toISOString()} />}
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\u003c')} />
+  </Fragment>
+  <article class="mx-auto max-w-[42rem] px-5 pt-8 sm:pt-10">
+    <nav aria-label="Migas de pan" class="text-xs text-[#a1a1aa]"><ol class="flex flex-wrap gap-2"><li><a href="/" class="hover:text-white">Inicio</a></li><li aria-hidden="true">/</li><li><a href="/apuntes" class="hover:text-white">Apuntes</a></li><li aria-hidden="true">/</li><li><a class="hover:text-white" href={`/apuntes?categoria=${category}`}>{labels[category]}</a></li><li aria-hidden="true">/</li><li><a class="hover:text-white" href={technologyUrl}>{technology}</a></li><li aria-hidden="true">/</li><li aria-current="page">{title}</li></ol></nav>
+    <header class="mt-6">
+      <p class="flex flex-wrap gap-2 text-sm text-white"><a class="hover:underline" href={`/apuntes?categoria=${category}`}>{labels[category]}</a><span aria-hidden="true">·</span><a class="hover:underline" href={technologyUrl}>{technology}</a></p>
+      <h1 class="mt-4 text-xl font-semibold tracking-tight sm:text-3xl sm:leading-tight">{title}</h1>
+      <p class="mt-3 text-base leading-relaxed text-[#a1a1aa]">{description}</p>
+      {(tags.length > 0 || level) && <ul aria-label="Etiquetas y nivel" class="mt-4 flex flex-wrap gap-2 text-xs text-[#a1a1aa]">{[...new Set([...tags, ...(level ? [level] : [])])].map(tag => <li class="rounded border border-[#27272C] px-2 py-1">{tag}</li>)}</ul>}
+      <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#a1a1aa]"><p>Publicado: <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time></p>{updatedAt && <p>Actualizado: <time datetime={updatedAt.toISOString()}>{formatDate(updatedAt)}</time></p>}</div>
+    </header>
+    {contents.length >= 4 && <details class="mt-6 rounded-none border border-[#27272C] p-4"><summary class="cursor-pointer font-medium">En este apunte</summary><nav aria-label="Índice del apunte"><ul class="mt-4 space-y-2 text-sm text-[#a1a1aa]">{contents.map(heading => <li class:list={[heading.depth === 3 && 'pl-4']}><a class="hover:text-white" href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul></nav></details>}
+    <div class="prose mt-6 min-w-0 border-t border-[#27272C] pt-4"><Content /></div>
+    <a href="/apuntes" class="mt-8 inline-block text-sm text-white">← Volver a los apuntes</a>
+  </article>
+  {related.length > 0 && <section aria-labelledby="related-title" class="mx-auto mt-10 max-w-5xl border-t border-[#27272C] px-5 pt-10"><h2 id="related-title" class="mb-6 text-xl font-semibold">Apuntes relacionados</h2><div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{related.map(other => <NoteCard note={other} />)}</div></section>}
+  <script>
+    for (const pre of document.querySelectorAll<HTMLElement>('.prose pre')) {
+      pre.tabIndex = 0;
+      pre.setAttribute('aria-label', 'Bloque de código');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+      pre.before(wrapper); wrapper.append(pre);
+      const button = document.createElement('button');
+      button.type = 'button'; button.textContent = 'Copiar código';
+      button.className = 'copy-code';
+      const status = document.createElement('span');
+      status.className = 'sr-only'; status.setAttribute('role','status');
+      wrapper.prepend(button, status);
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? pre.textContent ?? '');
+          status.textContent = 'Código copiado'; button.textContent = 'Copiado';
+        } catch { status.textContent = 'No se pudo copiar. Selecciona el código y cópialo manualmente.'; }
+        window.setTimeout(() => { button.textContent = 'Copiar código'; status.textContent = ''; }, 3000);
+      });
+    }
+  </script>
+</BaseLayout>

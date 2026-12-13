@@ -1,0 +1,18 @@
+﻿---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const resources = [
+  { title: 'Python', description: 'Tutorial y referencia del lenguaje.', category: 'Programación', href: 'https://docs.python.org/es/3/' },
+  { title: 'MDN Web Docs', description: 'Documentación de HTML, CSS y JavaScript.', category: 'Programación', href: 'https://developer.mozilla.org/es/' },
+  { title: 'n8n', description: 'Documentación para crear automatizaciones.', category: 'Automatización', href: 'https://docs.n8n.io/' },
+  { title: 'Hugging Face Learn', description: 'Materiales para explorar modelos e inteligencia artificial.', category: 'Inteligencia artificial', href: 'https://huggingface.co/learn' },
+  { title: 'OWASP', description: 'Guías y proyectos de seguridad de aplicaciones.', category: 'Ciberseguridad', href: 'https://owasp.org/' },
+];
+---
+<BaseLayout title="Recursos">
+  <section class="mx-auto max-w-5xl px-5 py-8 sm:py-12">
+    <header class="max-w-xl"><p class="text-xs font-medium tracking-widest text-white">PARA TENER A MANO</p><h1 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Recursos</h1><p class="mt-3 text-sm leading-relaxed text-[#a1a1aa]">Documentación y materiales de consulta para seguir aprendiendo.</p></header>
+    <ul class="mt-7 divide-y divide-[#27272C] border-y border-[#27272C]">
+      {resources.map(resource => <li><a href={resource.href} class="group flex items-center justify-between gap-4 py-4"><div><p class="text-xs text-[#a1a1aa]">{resource.category}</p><h2 class="mt-1 text-sm font-medium group-hover:text-white">{resource.title}</h2><p class="mt-1 text-sm text-[#a1a1aa]">{resource.description}</p></div><span aria-hidden="true" class="text-[#8b8b93] group-hover:text-white">↗</span></a></li>)}
+    </ul>
+  </section>
+</BaseLayout>

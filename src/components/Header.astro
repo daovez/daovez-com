@@ -1,0 +1,50 @@
+---
+const currentPath = Astro.url.pathname;
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/apuntes', label: 'Apuntes' },
+  { href: '/recursos', label: 'Recursos' },
+  { href: 'https://daovez.dev/blog/', label: 'Blog' },
+];
+const brands = [
+  { href: '/', src: '/logo-daovez-nav.png', label: 'DAOVEZ Academy, inicio' },
+];
+---
+<header class="bg-[#0A0A0C]">
+  <nav aria-label="Logo" class="site-brands">
+    {brands.map((brand) => (
+      <a href={brand.href} aria-label={brand.label}>
+        <img src={brand.src} alt="" width="32" height="40" decoding="async" />
+      </a>
+    ))}
+  </nav>
+  <div class="mx-auto flex min-h-[92px] max-w-5xl flex-wrap items-center justify-end gap-3 py-4 pl-[72px] pr-5 sm:pl-5">
+    <nav aria-label="Navegación principal" class="min-w-0">
+      <ul class="flex flex-wrap items-center gap-1 text-xs text-[#a1a1aa]">
+        {links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class:list={[
+                'rounded-none px-2.5 py-2 transition-colors hover:text-white',
+                (link.href === '/' ? currentPath === '/' : currentPath.startsWith(link.href)) ? 'text-white underline underline-offset-4' : '',
+              ]}
+              aria-current={currentPath === link.href ? 'page' : link.href !== '/' && currentPath.startsWith(link.href) ? 'location' : undefined}
+            >{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+<style>
+  /* Misma posición y tamaño que el logo de daovez.dev */
+  .site-brands { position: fixed; z-index: 101; top: max(24px, env(safe-area-inset-top)); left: max(clamp(20px, 5vw, 80px), 50vw - 660px); display: flex; }
+  .site-brands a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; }
+  .site-brands img { display: block; width: 32px; height: auto; }
+  .site-brands a:focus-visible { outline: 2px solid #10B981; outline-offset: 5px; }
+  @media (width <= 600px) {
+    .site-brands { left: 14px; }
+    .site-brands img { width: 26px; }
+  }
+</style>
