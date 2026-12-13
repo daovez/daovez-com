@@ -1,0 +1,172 @@
+---
+import Icon from './ui/Icon.astro';
+import { arbolCarpetas, slugApunte, urlLista, type Apunte } from '../lib/notes';
+
+interface Props { apuntes: Apunte[]; actual?: Apunte; }
+const { apuntes, actual } = Astro.props;
+const categorias = arbolCarpetas(apuntes);
+
+// En un apunte, las carpetas que lo contienen salen abiertas desde el servidor.
+const abiertas = new Set(['raiz']);
+if (actual) {
+  abiertas.add(`cat:${actual.data.categoria}`);
+  if (actual.data.serie) abiertas.add(`serie:${actual.data.categoria}/${actual.data.serie}`);
+}
+const idGrupo = (clave: string) => `grupo-${clave.replace(/[^a-z0-9]+/g, '-')}`;
+
+interface Carpeta { clave: string; nombre: string; total: number; href: string; cat: string; serie: string; vacia?: boolean; }
+const carpeta = (c: Carpeta) => ({ ...c, abierta: abiertas.has(c.clave) });
+const raiz = carpeta({ clave: 'raiz', nombre: 'Apuntes', total: apuntes.length, href: '/apuntes', cat: '', serie: '' });
+---
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="degradado-marca" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c3aed" /><stop offset=".55" stop-color="#d946ef" /><stop offset="1" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+</svg>
+
+<nav class="explorador" aria-label="Carpetas de apuntes" data-modo={actual ? 'apunte' : 'lista'}>
+  <button type="button" class="carpetas-boton" aria-expanded="false" aria-controls="explorador-arbol">
+    <Icon name="folder" class="carpetas-boton-icono" />
+    Carpetas
+  </button>
+
+  <ul id="explorador-arbol" class="arbol">
+    <li class="nodo carpeta" data-clave={raiz.clave} data-abierta="true">
+      <div class="fila-arbol">
+        <button type="button" class="chevron" aria-expanded="true" aria-controls={idGrupo(raiz.clave)} aria-label={`Carpeta ${raiz.nombre}`}>
+          <Icon name="chevron" size={12} strokeWidth={1.8} />
+        </button>
+        <a class="etiqueta" href={raiz.href} data-cat="" data-serie="">
+          <Icon name="folder" class="icono-cerrada" /><Icon name="folder-open" class="icono-abierta" />
+          <span class="nombre">{raiz.nombre}</span>
+          <span class="contador">{raiz.total}</span>
+        </a>
+      </div>
+
+      <ul id={idGrupo(raiz.clave)} class="hijos">
+        {categorias.map((c) => {
+          const cat = carpeta({ clave: `cat:${c.categoria}`, nombre: c.nombre, total: c.total, href: urlLista(c.categoria), cat: c.categoria, serie: '', vacia: c.total === 0 });
+          return (
+            <li class:list={['nodo carpeta', { vacia: cat.vacia }]} data-clave={cat.clave} data-abierta={String(cat.abierta)}>
+              <div class="fila-arbol">
+                <button type="button" class="chevron" aria-expanded={cat.abierta ? 'true' : 'false'} aria-controls={idGrupo(cat.clave)} aria-label={`Carpeta ${cat.nombre}`}>
+                  <Icon name="chevron" size={12} strokeWidth={1.8} />
+                </button>
+                <a class="etiqueta" href={cat.href} data-cat={cat.cat} data-serie="">
+                  <Icon name="folder" class="icono-cerrada" /><Icon name="folder-open" class="icono-abierta" />
+                  <span class="nombre">{cat.nombre}</span>
+                  <span class="contador">{cat.total}</span>
+                </a>
+              </div>
+
+              <ul id={idGrupo(cat.clave)} class="hijos" hidden={!cat.abierta}>
+                {c.series.map((s) => {
+                  const serie = carpeta({ clave: `serie:${c.categoria}/${s.serie}`, nombre: s.nombre, total: s.total, href: urlLista(c.categoria, s.serie), cat: c.categoria, serie: s.serie });
+                  return (
+                    <li class="nodo carpeta" data-clave={serie.clave} data-abierta={String(serie.abierta)}>
+                      <div class="fila-arbol">
+                        <button type="button" class="chevron" aria-expanded={serie.abierta ? 'true' : 'false'} aria-controls={idGrupo(serie.clave)} aria-label={`Carpeta ${serie.nombre}`}>
+                          <Icon name="chevron" size={12} strokeWidth={1.8} />
+                        </button>
+                        <a class="etiqueta" href={serie.href} data-cat={serie.cat} data-serie={serie.serie}>
+                          <Icon name="folder" class="icono-cerrada" /><Icon name="folder-open" class="icono-abierta" />
+                          <span class="nombre">{serie.nombre}</span>
+                          <span class="contador">{serie.total}</span>
+                        </a>
+                      </div>
+                      <ul id={idGrupo(serie.clave)} class="hijos" hidden={!serie.abierta}>
+                        {s.apuntes.map((a) => (
+                          <li class="nodo archivo">
+                            <div class="fila-arbol">
+                              <span class="chevron-hueco" aria-hidden="true"></span>
+                              <a class="etiqueta" href={`/apuntes/${slugApunte(a)}`} title={a.data.titulo} aria-current={actual?.id === a.id ? 'page' : undefined}>
+                                <Icon name="file" />
+                                <span class="nombre">{a.data.titulo}</span>
+                              </a>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  );
+                })}
+                {c.sueltos.map((a) => (
+                  <li class="nodo archivo">
+                    <div class="fila-arbol">
+                      <span class="chevron-hueco" aria-hidden="true"></span>
+                      <a class="etiqueta" href={`/apuntes/${slugApunte(a)}`} title={a.data.titulo} aria-current={actual?.id === a.id ? 'page' : undefined}>
+                        <Icon name="file" />
+                        <span class="nombre">{a.data.titulo}</span>
+                      </a>
+                    </div>
+                  </li>
+                ))}
+                {c.total === 0 && <li class="nodo vacio-aviso"><div class="fila-arbol"><span class="chevron-hueco" aria-hidden="true"></span><span class="nombre">Carpeta vacía</span></div></li>}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+<script>
+  const CLAVE = 'apuntes:carpetas';
+  const explorador = document.querySelector<HTMLElement>('.explorador');
+
+  if (explorador) {
+    let estado: Record<string, boolean> = {};
+    try { estado = JSON.parse(localStorage.getItem(CLAVE) ?? '{}') ?? {}; } catch { estado = {}; }
+    const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } };
+
+    const fijar = (carpeta: HTMLElement, abierta: boolean) => {
+      carpeta.dataset.abierta = String(abierta);
+      carpeta.querySelector(':scope > .fila-arbol > .chevron')?.setAttribute('aria-expanded', String(abierta));
+      const grupo = carpeta.querySelector<HTMLElement>(':scope > .hijos');
+      if (grupo) grupo.hidden = !abierta;
+    };
+
+    // 1. Estado guardado.
+    for (const carpeta of explorador.querySelectorAll<HTMLElement>('.carpeta')) {
+      const clave = carpeta.dataset.clave ?? '';
+      if (clave in estado) fijar(carpeta, estado[clave]);
+    }
+
+    // 2. En la lista, la carpeta activa sale de ?cat=…&serie=…
+    if (explorador.dataset.modo === 'lista') {
+      const params = new URLSearchParams(location.search);
+      const cat = params.get('cat') ?? '';
+      const serie = params.get('serie') ?? '';
+      const buscar = (c: string, s: string) => explorador.querySelector(`a.etiqueta[data-cat="${CSS.escape(c)}"][data-serie="${CSS.escape(s)}"]`);
+      (buscar(cat, serie) ?? buscar(cat, '') ?? buscar('', ''))?.setAttribute('aria-current', 'page');
+    }
+
+    // 3. Se abren las carpetas que contienen el elemento activo.
+    const activo = explorador.querySelector('a.etiqueta[aria-current]');
+    for (let carpeta = activo?.closest<HTMLElement>('.carpeta'); carpeta; carpeta = carpeta.parentElement?.closest<HTMLElement>('.carpeta')) {
+      fijar(carpeta, true);
+    }
+
+    // Abrir y cerrar carpetas.
+    explorador.addEventListener('click', (evento) => {
+      const boton = (evento.target as Element).closest('.chevron');
+      const carpeta = boton?.closest<HTMLElement>('.carpeta');
+      if (!boton || !carpeta) return;
+      const abierta = boton.getAttribute('aria-expanded') !== 'true';
+      fijar(carpeta, abierta);
+      estado[carpeta.dataset.clave ?? ''] = abierta;
+      guardar();
+    });
+
+    // Móvil: botón "Carpetas".
+    const botonMovil = explorador.querySelector<HTMLButtonElement>('.carpetas-boton');
+    botonMovil?.addEventListener('click', () => {
+      const abierto = botonMovil.getAttribute('aria-expanded') !== 'true';
+      botonMovil.setAttribute('aria-expanded', String(abierto));
+      explorador.classList.toggle('movil-abierto', abierto);
+    });
+  }
+</script>

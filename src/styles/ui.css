@@ -1,0 +1,15 @@
+/* Piezas pequeñas compartidas entre páginas. */
+
+/* Punto de estado (lab) */
+.punto { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.punto.en-curso { background: var(--amber); }
+.punto.parado { background: var(--faint); }
+.punto.hecho { background: var(--done); }
+.punto.idea { background: var(--muted); }
+
+/* Etiqueta estática: stack, tipo de recurso */
+.tag { display: inline-block; padding: 2px 7px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--muted); font-size: 12px; line-height: 1.5; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+
+/* Texto con el degradado de marca */
+.texto-degradado { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }

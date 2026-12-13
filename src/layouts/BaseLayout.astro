@@ -1,38 +1,54 @@
 ---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
-interface Props { title: string; description?: string; }
-const { title, description = 'Apuntes gratuitos de programación, inteligencia artificial, automatización y ciberseguridad.' } = Astro.props;
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Ancho máximo del contenedor. Se ignora si la página usa la barra lateral. */
+  ancho?: 760 | 1040 | 1200;
+}
+
+const {
+  title,
+  description = 'Mis apuntes, recursos y experimentos de programación, inteligencia artificial, automatización y ciberseguridad.',
+  ancho = 1040,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const conLateral = Astro.slots.has('lateral');
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | DAOVEZ Academy</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/ubuntu-latin-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <title>{title} | DAOVEZ Academy</title>
     <meta property="og:title" content={`${title} | DAOVEZ Academy`} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:url" content={canonical} />
+    <link rel="preload" href="/fonts/ubuntu-latin-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
     <slot name="head" />
   </head>
-  <body class="min-h-screen flex flex-col">
+  <body>
     <a href="#contenido" class="skip-link">Saltar al contenido</a>
-    <div class="site-shell">
-      <div class="paper">
-        <Header />
-        <main id="contenido" class="flex-1"><slot /></main>
+    <Header />
+    {conLateral ? (
+      <div class="cuaderno">
+        <aside class="lateral"><slot name="lateral" /></aside>
+        <main id="contenido" class="contenido"><slot /></main>
       </div>
-    </div>
+    ) : (
+      <main id="contenido" class="contenedor" style={`--ancho:${ancho}px`}><slot /></main>
+    )}
     <script>
       // Ctrl/Cmd+K: enfoca el buscador de la página; si no hay, lleva a inicio, donde se enfoca solo.
       document.addEventListener('keydown', (evento) => {

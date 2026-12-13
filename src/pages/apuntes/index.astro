@@ -1,18 +1,21 @@
 ---
-import NotesLayout from '../../layouts/NotesLayout.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FolderTree from '../../components/FolderTree.astro';
+import SearchInput from '../../components/ui/SearchInput.astro';
 import { apuntesPublicados, arbol, slugApunte, ordenApunte, numero, nombresCategoria } from '../../lib/notes';
+import { normalizar } from '../../lib/texto';
+import '../../styles/apuntes.css';
 
 const apuntes = await apuntesPublicados();
 const categorias = arbol(apuntes);
-const normalizar = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
 const series = Object.fromEntries(categorias.flatMap((c) => c.series.map((s) => [`${c.categoria}/${s.serie}`, s.nombre])));
 const datos = { categorias: nombresCategoria, series };
 ---
-<NotesLayout title="Apuntes">
+<BaseLayout title="Apuntes" description="Mis apuntes por carpetas: programación, inteligencia artificial, automatización y ciberseguridad.">
+  <FolderTree slot="lateral" apuntes={apuntes} />
+
   <form class="buscador" role="search" onsubmit="return false">
-    <label for="buscar" class="sr-only">Buscar apuntes por título o etiqueta</label>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-    <input id="buscar" type="search" placeholder="Buscar por título o tag" autocomplete="off" />
+    <SearchInput id="buscar" label="Buscar apuntes por título o etiqueta" placeholder="Buscar por título o tag" />
   </form>
 
   <h1 id="lista-titulo" class="lista-titulo">Todos los apuntes</h1>
@@ -29,11 +32,12 @@ const datos = { categorias: nombresCategoria, series };
 
   <script type="application/json" id="datos-apuntes" set:html={JSON.stringify(datos)} />
   <script>
+    import { normalizar } from '../../lib/texto';
+
     const datos = JSON.parse(document.getElementById('datos-apuntes')!.textContent!) as {
       categorias: Record<string, string>;
       series: Record<string, string>;
     };
-    const normalizar = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
 
     const params = new URLSearchParams(location.search);
     let cat = params.get('cat') ?? '';
@@ -66,4 +70,4 @@ const datos = { categorias: nombresCategoria, series };
     buscar.addEventListener('input', filtrar);
     filtrar();
   </script>
-</NotesLayout>
+</BaseLayout>

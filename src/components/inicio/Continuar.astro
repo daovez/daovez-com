@@ -1,32 +1,27 @@
 ---
+import Card from '../ui/Card.astro';
+import Icon from '../ui/Icon.astro';
 // Se rellena en el cliente con el último apunte abierto (localStorage). Sin datos, no se muestra.
 ---
-<a class="continuar" href="/apuntes" hidden data-continuar-tarjeta>
+<Card as="a" borde="gradiente" radio={16} class="continuar" href="/apuntes" hidden data-continuar-tarjeta>
   <span class="interior">
     <span class="texto">
       <span class="etiqueta">Continuar donde lo dejaste</span>
       <span class="titulo" data-campo="titulo"></span>
       <span class="ruta" data-campo="ruta"></span>
     </span>
-    <span class="boton" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    </span>
+    <span class="boton" aria-hidden="true"><Icon name="arrow-right" size={18} strokeWidth={2} /></span>
   </span>
-</a>
+</Card>
 
 <style>
-  .continuar { display: block; padding: 1px; border-radius: 16px; background: linear-gradient(90deg, #7c3aed, #d946ef 55%, #f59e0b); color: #f4f4f5; }
-  .continuar[hidden] { display: none; }
-  .interior { display: flex; align-items: center; gap: 20px; padding: 21px 23px; border-radius: 15px; background: #0a0a0b; }
+  .interior { display: flex; align-items: center; gap: 20px; padding: 21px 23px; }
   .texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .etiqueta { color: #a1a1aa; font-size: 12px; }
+  .etiqueta { color: var(--muted); font-size: 12px; }
   .titulo { font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
-  .ruta { color: #a1a1aa; font-size: 13px; }
+  .ruta { color: var(--muted); font-size: 13px; }
   .boton { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #000; transition: transform .15s; }
-  .boton svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .continuar:hover .boton { transform: translateX(2px); }
-  .continuar:focus-visible { outline: 2px solid #d946ef; outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { .boton { transition: none; } }
+  :global(.continuar:hover) .boton { transform: translateX(2px); }
 </style>
 
 <script>

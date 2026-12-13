@@ -1,0 +1,36 @@
+---
+/**
+ * Tarjeta con borde de 1px pintado por un wrapper:
+ * - normal: gris (más claro al pasar el ratón)
+ * - suave: gris oscuro
+ * - hover: gris, degradado al pasar el ratón o con foco dentro
+ * - gradiente: siempre degradado
+ * El contenido va en una superficie interior (relleno: fondo #0a0a0b; sin relleno: negro, que se aclara al pasar el ratón).
+ * La maquetación del contenido la decide quien la usa.
+ */
+type Tag = 'div' | 'li' | 'a' | 'article' | 'section';
+interface Props {
+  as?: Tag;
+  borde?: 'normal' | 'suave' | 'hover' | 'gradiente';
+  radio?: number;
+  relleno?: boolean;
+  class?: string;
+  [atributo: string]: unknown;
+}
+
+const { as: Tag = 'div', borde = 'normal', radio = 12, relleno = true, class: className, ...rest } = Astro.props;
+---
+<Tag class:list={['card', `card--${borde}`, { 'card--sin-relleno': !relleno }, className]} style={`--card-radio:${radio}px`} {...rest}>
+  <div class="card__superficie"><slot /></div>
+</Tag>
+
+<style>
+  .card { display: block; padding: 1px; border-radius: var(--card-radio); background: var(--border); color: var(--text); transition: background-color .15s; }
+  .card__superficie { height: 100%; border-radius: calc(var(--card-radio) - 1px); background: var(--surface); }
+  .card--sin-relleno .card__superficie { background: var(--bg); transition: background-color .15s; }
+  .card--sin-relleno:hover .card__superficie { background: var(--surface); }
+  .card--normal:hover { background: var(--border-strong); }
+  .card--suave { background: var(--border-soft); }
+  .card--suave:hover { background: var(--border); }
+  .card--hover:hover, .card--hover:focus-within, .card--gradiente { background: var(--grad); }
+</style>

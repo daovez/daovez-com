@@ -1,0 +1,41 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {
+  id: string;
+  label: string;
+  /** md: 44px (filtros). lg: 58px con borde degradado al enfocar (buscador de inicio). */
+  tamano?: 'md' | 'lg';
+  atajo?: string;
+}
+
+const { id, label, tamano = 'md', atajo, class: className, ...rest } = Astro.props;
+---
+<div class:list={['search-input', `search-input--${tamano}`, className]}>
+  <div class="caja">
+    <Icon name="search" size={tamano === 'lg' ? 18 : 16} strokeWidth={2} class="lupa" />
+    <label for={id} class="sr-only">{label}</label>
+    <input id={id} type="search" autocomplete="off" spellcheck="false" {...rest} />
+    {atajo && <kbd class="atajo" aria-hidden="true">{atajo}</kbd>}
+  </div>
+</div>
+
+<style>
+  /* El wrapper con 1px de padding pinta el borde: gris, o el degradado al enfocar (lg). */
+  .search-input { padding: 1px; border-radius: var(--radius); background: var(--border); }
+  .search-input:focus-within { background: var(--border-strong); }
+  .search-input:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .caja { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-radius: calc(var(--radius) - 1px); background: var(--bg); }
+  .lupa { flex: none; color: var(--muted); }
+  input { flex: 1; min-width: 0; height: 100%; padding: 0; background: none; border: 0; outline: none; color: var(--text); font: inherit; font-size: 14px; }
+  input::placeholder { color: var(--dim); }
+  input::-webkit-search-cancel-button { display: none; }
+  .atajo { flex: none; padding: 3px 7px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+  .search-input--lg { border-radius: var(--radius-xl); }
+  .search-input--lg:focus-within { background: var(--grad); }
+  .search-input--lg:has(input:focus-visible) { outline: none; }
+  .search-input--lg .caja { gap: 12px; height: 56px; padding: 0 16px 0 18px; border-radius: calc(var(--radius-xl) - 1px); background: var(--surface); }
+  .search-input--lg input { font-size: 15px; }
+</style>

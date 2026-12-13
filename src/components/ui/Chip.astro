@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/** Botón en píldora. Activo (aria-pressed o aria-selected) lleva el degradado de marca. */
+type Props = HTMLAttributes<'button'>;
+const { class: className, ...rest } = Astro.props;
+---
+<button type="button" class:list={['chip', className]} {...rest}><slot /></button>
+
+<style>
+  .chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 36px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-pill);
+    background: none; color: var(--text-2); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--text); }
+  .chip[aria-pressed="true"], .chip[aria-selected="true"] { border-color: transparent; background: var(--grad); color: #fff; }
+</style>
