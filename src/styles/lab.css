@@ -1,0 +1,29 @@
+/* Lab: estilos compartidos por el tablero y el detalle. */
+.lab-pagina {
+  --texto: #f4f4f5;
+  --gris: #a1a1aa;
+  --borde: #27272a;
+  --borde-suave: #1f1f22;
+  --superficie: #0a0a0b;
+  --marca: linear-gradient(90deg, #7c3aed, #d946ef 55%, #f59e0b);
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  max-width: 1200px; margin: 0 auto; padding: 0 32px 64px;
+  background: #000; color: var(--texto);
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px;
+}
+.lab-pagina ul { list-style: none; margin: 0; padding: 0; }
+.lab-pagina :focus-visible { outline: 2px solid #d946ef; outline-offset: 2px; }
+
+/* Colores de estado */
+.punto { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #a1a1aa; }
+.punto.en-curso { background: #f59e0b; }
+.punto.parado { background: #52525b; }
+.punto.hecho { background: rgb(74 222 128 / .7); }
+.punto.idea { background: #a1a1aa; }
+
+.stack { display: flex; flex-wrap: wrap; gap: 6px; }
+.stack li { padding: 2px 7px; border: 1px solid var(--borde); border-radius: 6px; color: var(--gris); font-size: 12px; }
+
+.icono-enlace { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 600px) { .lab-pagina { padding: 0 20px 48px; } }

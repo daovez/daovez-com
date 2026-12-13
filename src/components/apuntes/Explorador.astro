@@ -1,0 +1,177 @@
+---
+import { arbolCarpetas, slugApunte, urlLista, type Apunte } from '../../lib/notes';
+
+interface Props { apuntes: Apunte[]; actual?: Apunte; }
+const { apuntes, actual } = Astro.props;
+const categorias = arbolCarpetas(apuntes);
+
+// En un apunte, las carpetas que lo contienen salen abiertas desde el servidor.
+const abiertas = new Set(['raiz']);
+if (actual) {
+  abiertas.add(`cat:${actual.data.categoria}`);
+  if (actual.data.serie) abiertas.add(`serie:${actual.data.categoria}/${actual.data.serie}`);
+}
+const abierta = (clave: string) => abiertas.has(clave);
+const idGrupo = (clave: string) => `grupo-${clave.replace(/[^a-z0-9]+/g, '-')}`;
+---
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="degradado-marca" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c3aed" /><stop offset=".55" stop-color="#d946ef" /><stop offset="1" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+</svg>
+<nav class="explorador" aria-label="Carpetas de apuntes" data-modo={actual ? 'apunte' : 'lista'}>
+  <button type="button" class="carpetas-boton" aria-expanded="false" aria-controls="explorador-arbol">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+    Carpetas
+  </button>
+
+  <ul id="explorador-arbol" class="arbol">
+    {/* Raíz */}
+    <li class="nodo carpeta" data-clave="raiz" data-abierta="true">
+      <div class="fila-arbol">
+        <button type="button" class="chevron" aria-expanded="true" aria-controls={idGrupo('raiz')} aria-label="Carpeta Apuntes">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg>
+        </button>
+        <a class="etiqueta" href="/apuntes" data-cat="" data-serie="">
+          <svg class="icono icono-cerrada" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+          <svg class="icono icono-abierta" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v1M3 17l2.6-6.2A1.5 1.5 0 0 1 7 10h13.5a1 1 0 0 1 .9 1.4L19 17.8a2 2 0 0 1-1.8 1.2H5a2 2 0 0 1-2-2Z" /></svg>
+          <span class="nombre">Apuntes</span>
+          <span class="contador">{apuntes.length}</span>
+        </a>
+      </div>
+
+      <ul id={idGrupo('raiz')} class="hijos">
+        {categorias.map((c) => {
+          const claveCat = `cat:${c.categoria}`;
+          const catAbierta = abierta(claveCat);
+          return (
+            <li class:list={['nodo carpeta', { vacia: c.total === 0 }]} data-clave={claveCat} data-abierta={String(catAbierta)}>
+              <div class="fila-arbol">
+                <button type="button" class="chevron" aria-expanded={catAbierta ? 'true' : 'false'} aria-controls={idGrupo(claveCat)} aria-label={`Carpeta ${c.nombre}`}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg>
+                </button>
+                <a class="etiqueta" href={urlLista(c.categoria)} data-cat={c.categoria} data-serie="">
+                  <svg class="icono icono-cerrada" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+                  <svg class="icono icono-abierta" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v1M3 17l2.6-6.2A1.5 1.5 0 0 1 7 10h13.5a1 1 0 0 1 .9 1.4L19 17.8a2 2 0 0 1-1.8 1.2H5a2 2 0 0 1-2-2Z" /></svg>
+                  <span class="nombre">{c.nombre}</span>
+                  <span class="contador">{c.total}</span>
+                </a>
+              </div>
+
+              <ul id={idGrupo(claveCat)} class="hijos" hidden={!catAbierta}>
+                {c.series.map((s) => {
+                  const claveSerie = `serie:${c.categoria}/${s.serie}`;
+                  const serieAbierta = abierta(claveSerie);
+                  return (
+                    <li class="nodo carpeta" data-clave={claveSerie} data-abierta={String(serieAbierta)}>
+                      <div class="fila-arbol">
+                        <button type="button" class="chevron" aria-expanded={serieAbierta ? 'true' : 'false'} aria-controls={idGrupo(claveSerie)} aria-label={`Carpeta ${s.nombre}`}>
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg>
+                        </button>
+                        <a class="etiqueta" href={urlLista(c.categoria, s.serie)} data-cat={c.categoria} data-serie={s.serie}>
+                          <svg class="icono icono-cerrada" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+                          <svg class="icono icono-abierta" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v1M3 17l2.6-6.2A1.5 1.5 0 0 1 7 10h13.5a1 1 0 0 1 .9 1.4L19 17.8a2 2 0 0 1-1.8 1.2H5a2 2 0 0 1-2-2Z" /></svg>
+                          <span class="nombre">{s.nombre}</span>
+                          <span class="contador">{s.total}</span>
+                        </a>
+                      </div>
+                      <ul id={idGrupo(claveSerie)} class="hijos" hidden={!serieAbierta}>
+                        {s.apuntes.map((a) => (
+                          <li class="nodo archivo">
+                            <div class="fila-arbol">
+                              <span class="chevron-hueco" aria-hidden="true"></span>
+                              <a class="etiqueta" href={`/apuntes/${slugApunte(a)}`} title={a.data.titulo} aria-current={actual?.id === a.id ? 'page' : undefined}>
+                                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
+                                <span class="nombre">{a.data.titulo}</span>
+                              </a>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  );
+                })}
+                {c.sueltos.map((a) => (
+                  <li class="nodo archivo">
+                    <div class="fila-arbol">
+                      <span class="chevron-hueco" aria-hidden="true"></span>
+                      <a class="etiqueta" href={`/apuntes/${slugApunte(a)}`} title={a.data.titulo} aria-current={actual?.id === a.id ? 'page' : undefined}>
+                        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
+                        <span class="nombre">{a.data.titulo}</span>
+                      </a>
+                    </div>
+                  </li>
+                ))}
+                {c.total === 0 && <li class="nodo vacio-aviso"><div class="fila-arbol"><span class="chevron-hueco" aria-hidden="true"></span><span class="nombre">Carpeta vacía</span></div></li>}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+<script>
+  const CLAVE = 'apuntes:carpetas';
+  const explorador = document.querySelector<HTMLElement>('.explorador');
+
+  if (explorador) {
+    let estado: Record<string, boolean> = {};
+    try { estado = JSON.parse(localStorage.getItem(CLAVE) ?? '{}') ?? {}; } catch { estado = {}; }
+    const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } };
+
+    const fijar = (carpeta: HTMLElement, abierta: boolean) => {
+      carpeta.dataset.abierta = String(abierta);
+      const boton = carpeta.querySelector<HTMLButtonElement>(':scope > .fila-arbol > .chevron');
+      const grupo = carpeta.querySelector<HTMLElement>(':scope > .hijos');
+      boton?.setAttribute('aria-expanded', String(abierta));
+      if (grupo) grupo.hidden = !abierta;
+    };
+
+    const carpetas = [...explorador.querySelectorAll<HTMLElement>('.carpeta')];
+
+    // 1. Estado guardado.
+    for (const carpeta of carpetas) {
+      const clave = carpeta.dataset.clave!;
+      if (clave in estado) fijar(carpeta, estado[clave]);
+    }
+
+    // 2. En la lista, la carpeta activa sale de ?cat=…&serie=…
+    if (explorador.dataset.modo === 'lista') {
+      const params = new URLSearchParams(location.search);
+      const cat = params.get('cat') ?? '';
+      const serie = params.get('serie') ?? '';
+      const buscar = (c: string, s: string) => explorador.querySelector<HTMLAnchorElement>(`a.etiqueta[data-cat="${CSS.escape(c)}"][data-serie="${CSS.escape(s)}"]`);
+      const activa = buscar(cat, serie) ?? buscar(cat, '') ?? buscar('', '');
+      activa?.setAttribute('aria-current', 'page');
+    }
+
+    // 3. Se abren las carpetas que contienen el elemento activo.
+    const activo = explorador.querySelector('a.etiqueta[aria-current]');
+    for (let carpeta = activo?.closest<HTMLElement>('.carpeta'); carpeta; carpeta = carpeta.parentElement?.closest<HTMLElement>('.carpeta')) {
+      fijar(carpeta, true);
+    }
+
+    // Abrir y cerrar carpetas.
+    explorador.addEventListener('click', (evento) => {
+      const boton = (evento.target as Element).closest<HTMLButtonElement>('.chevron');
+      if (!boton) return;
+      const carpeta = boton.closest<HTMLElement>('.carpeta')!;
+      const abierta = boton.getAttribute('aria-expanded') !== 'true';
+      fijar(carpeta, abierta);
+      estado[carpeta.dataset.clave!] = abierta;
+      guardar();
+    });
+
+    // Móvil: botón "Carpetas".
+    const botonMovil = explorador.querySelector<HTMLButtonElement>('.carpetas-boton');
+    botonMovil?.addEventListener('click', () => {
+      const abierto = botonMovil.getAttribute('aria-expanded') !== 'true';
+      botonMovil.setAttribute('aria-expanded', String(abierto));
+      explorador.classList.toggle('movil-abierto', abierto);
+    });
+  }
+</script>

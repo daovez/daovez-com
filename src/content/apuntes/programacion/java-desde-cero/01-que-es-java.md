@@ -1,14 +1,11 @@
 ---
-slug: "java-que-es"
-title: "¿Qué es Java?"
-description: "JDK, JVM, compilación y tu primer programa."
-category: "programacion"
-technology: "Java"
+titulo: "¿Qué es Java?"
+categoria: "programacion"
+serie: "java-desde-cero"
+orden: 1
 tags: ["Java", "Fundamentos"]
-level: "principiante"
-publishedAt: 2026-11-04
-draft: false
-order: 1
+fecha: 2026-11-04
+descripcion: "JDK, JVM, compilación y tu primer programa."
 ---
 
 ## En pocas palabras

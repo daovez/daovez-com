@@ -1,98 +1,69 @@
-﻿---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import NoteCard from '../../components/NoteCard.astro';
-import { publicNotes, labels } from '../../lib/notes';
-const notes = await publicNotes();
-const technologies = [...new Set(notes.map(note => note.data.technology))].sort((a,b) => a.localeCompare(b, 'es'));
 ---
-<BaseLayout title="Apuntes" description="Apuntes independientes sobre programación, inteligencia artificial, automatización y ciberseguridad. Busca por tema, categoría o tecnología.">
-  <section class="mx-auto max-w-5xl px-5 pb-8 pt-8 sm:pt-12">
-    <header class="max-w-2xl">
-      <p class="text-xs font-semibold tracking-[.18em] text-white">BIBLIOTECA DE CONOCIMIENTO</p>
-      <h1 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl sm:leading-tight">Apuntes para aprender y consultar</h1>
-      <p class="mt-3 text-sm leading-relaxed text-[#a1a1aa]">Comparto mis apuntes, descubrimientos y recursos sobre programación, inteligencia artificial, automatización y ciberseguridad</p>
-    </header>
-    <a href="/apuntes/tecnologias/java" class="mt-5 inline-flex items-center gap-3 text-xs text-[#a1a1aa] hover:text-white"><span>Programación / Java desde cero</span><span aria-hidden="true">→</span></a>
-    <form id="filters" role="search" class="mt-7 border-y border-[#27272C] py-5">
-      <fieldset class="mb-4">
-        <legend class="mb-2 text-xs text-[#c4c4cc]">Explorar por categoría</legend>
-        <div class="flex flex-wrap gap-2">
-          {Object.entries(labels).map(([key, label]) => <label class="category-filter relative flex cursor-pointer items-center justify-between gap-3 rounded-none border border-[#27272C] px-3 py-2 text-xs text-[#c4c4cc]">
-            <input type="radio" name="categoria" value={key} class="sr-only" />
-            <span>{label}</span><span class="text-xs text-[#a1a1aa]">{notes.filter(note => note.data.category === key).length}</span>
-          </label>)}
-        </div>
-        <label class="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs text-[#c4c4cc]"><input type="radio" name="categoria" value="" checked class="accent-black" />Todas las categorías</label>
-      </fieldset>
-      <label for="search" class="mb-2 block text-xs text-[#c4c4cc]">Buscar apuntes</label>
-      <input id="search" name="q" type="search" placeholder="Título, descripción o etiqueta…" class="w-full rounded-none border border-[#27272C] bg-[#0A0A0C] px-3 py-2.5" />
-      <div class="mt-3 grid items-end gap-3 sm:grid-cols-[1fr_auto]">
-        <div><label for="technology" class="mb-2 block text-xs text-[#c4c4cc]">Tecnología</label><select id="technology" name="tecnologia" class="w-full rounded-none border border-[#27272C] bg-[#0A0A0C] px-3 py-2.5"><option value="">Todas las tecnologías</option>{technologies.map(technology => <option value={technology}>{technology}</option>)}</select></div>
-        <button type="reset" class="rounded-none border border-[#27272C] px-3 py-2.5 text-sm text-[#c4c4cc] hover:border-zinc-500 hover:text-white">Limpiar filtros</button>
-      </div>
-    </form>
-    <noscript><p class="mt-4 text-sm text-[#a1a1aa]">Activa JavaScript para buscar y filtrar. Puedes leer todos los apuntes publicados a continuación.</p></noscript>
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-3"><h2 class="text-base font-medium">Últimos apuntes</h2><p id="results" role="status" aria-live="polite" class="text-sm text-[#a1a1aa]">{notes.length} {notes.length === 1 ? 'apunte' : 'apuntes'}</p></div>
-    <div id="notes" class="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-      {notes.map(note => <div data-search={`${note.data.title} ${note.data.description} ${note.data.tags.join(' ')} ${note.data.technology}`} data-category={note.data.category} data-technology={note.data.technology}><NoteCard note={note} /></div>)}
-    </div>
-    <div id="empty" hidden={notes.length > 0} class="mt-4 rounded-none border border-[#27272C] px-5 py-8 text-center">
-      <h2 class="text-base font-medium">{notes.length ? 'No hay resultados' : 'Todavía no hay apuntes publicados'}</h2>
-      <p class="mt-2 text-sm text-[#a1a1aa]">{notes.length ? 'Prueba otra búsqueda o limpia los filtros.' : 'Los nuevos apuntes aparecerán aquí cuando estén listos.'}</p>
-    </div>
-  </section>
+import NotesLayout from '../../layouts/NotesLayout.astro';
+import { apuntesPublicados, arbol, slugApunte, ordenApunte, numero, nombresCategoria } from '../../lib/notes';
+
+const apuntes = await apuntesPublicados();
+const categorias = arbol(apuntes);
+const normalizar = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+const series = Object.fromEntries(categorias.flatMap((c) => c.series.map((s) => [`${c.categoria}/${s.serie}`, s.nombre])));
+const datos = { categorias: nombresCategoria, series };
+---
+<NotesLayout title="Apuntes">
+  <form class="buscador" role="search" onsubmit="return false">
+    <label for="buscar" class="sr-only">Buscar apuntes por título o etiqueta</label>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <input id="buscar" type="search" placeholder="Buscar por título o tag" autocomplete="off" />
+  </form>
+
+  <h1 id="lista-titulo" class="lista-titulo">Todos los apuntes</h1>
+  <p id="lista-meta" class="lista-meta" aria-live="polite">{apuntes.length} apuntes</p>
+
+  <ul id="lista" class="lista">
+    {apuntes.map((a) => (
+      <li class="fila" data-cat={a.data.categoria} data-serie={a.data.serie ?? ''} data-buscar={normalizar([a.data.titulo, ...a.data.tags].join(' '))}>
+        <a href={`/apuntes/${slugApunte(a)}`}><span class="num">{numero(ordenApunte(a))}</span><span>{a.data.titulo}</span></a>
+      </li>
+    ))}
+  </ul>
+  <p id="lista-vacia" class="lista-vacia" hidden>No hay apuntes que coincidan.</p>
+
+  <script type="application/json" id="datos-apuntes" set:html={JSON.stringify(datos)} />
   <script>
-    import { matchesNote } from '../../lib/note-filter';
-    const form = document.querySelector<HTMLFormElement>('#filters')!;
-    const search = document.querySelector<HTMLInputElement>('#search')!;
-    const categories = [...form.querySelectorAll<HTMLInputElement>('input[name="categoria"]')];
-    const selectedCategory = () => categories.find(input => input.checked)?.value ?? '';
-    const technology = document.querySelector<HTMLSelectElement>('#technology')!;
-    const cards = [...document.querySelectorAll<HTMLElement>('#notes > div')];
+    const datos = JSON.parse(document.getElementById('datos-apuntes')!.textContent!) as {
+      categorias: Record<string, string>;
+      series: Record<string, string>;
+    };
+    const normalizar = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+
     const params = new URLSearchParams(location.search);
-    search.value = params.get('q') ?? '';
-    const initialCategory = categories.find(input => input.value === params.get('categoria'));
-    if (initialCategory) initialCategory.checked = true;
-    const initialTechnology = params.get('tecnologia') ?? '';
-    if ([...technology.options].some(option => option.value === initialTechnology)) technology.value = initialTechnology;
-    function updateTechnologies() {
-      const category = selectedCategory();
-      for (const option of technology.options) {
-        option.hidden = Boolean(option.value && !cards.some(card => (!category || card.dataset.category === category) && card.dataset.technology === option.value));
-        option.disabled = option.hidden;
+    let cat = params.get('cat') ?? '';
+    let serie = params.get('serie') ?? '';
+    if (!datos.categorias[cat]) { cat = ''; serie = ''; }
+    if (serie && !datos.series[`${cat}/${serie}`]) serie = '';
+
+    const filas = [...document.querySelectorAll<HTMLLIElement>('#lista .fila')];
+    const titulo = document.getElementById('lista-titulo')!;
+    const meta = document.getElementById('lista-meta')!;
+    const vacia = document.getElementById('lista-vacia')!;
+    const buscar = document.getElementById('buscar') as HTMLInputElement;
+
+    titulo.textContent = serie ? datos.series[`${cat}/${serie}`] : cat ? datos.categorias[cat] : 'Todos los apuntes';
+    if (cat) document.title = `${titulo.textContent} | DAOVEZ Academy`;
+
+    function filtrar() {
+      const consulta = normalizar(buscar.value.trim());
+      let visibles = 0;
+      for (const fila of filas) {
+        const ok = (!cat || fila.dataset.cat === cat) && (!serie || fila.dataset.serie === serie) && (fila.dataset.buscar ?? '').includes(consulta);
+        fila.hidden = !ok;
+        if (ok) visibles++;
       }
-      if (technology.selectedOptions[0]?.disabled) technology.value = '';
+      const total = `${visibles} ${visibles === 1 ? 'apunte' : 'apuntes'}`;
+      meta.textContent = cat ? `${datos.categorias[cat]} · ${total}` : total;
+      vacia.hidden = visibles > 0;
     }
-    function filter() {
-      updateTechnologies();
-      let count = 0;
-      for (const card of cards) {
-        const show = matchesNote(card.dataset, search.value, selectedCategory(), technology.value);
-        card.hidden = !show;
-        if (show) count++;
-      }
-      document.querySelector('#results')!.textContent = `${count} ${count === 1 ? 'apunte' : 'apuntes'}`;
-      document.querySelector<HTMLElement>('#empty')!.hidden = count > 0;
-      const url = new URL(location.href);
-      for (const [key, value] of [['q', search.value], ['categoria', selectedCategory()], ['tecnologia', technology.value]]) {
-        if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
-      }
-      history.replaceState(null, '', url);
-    }
-    form.addEventListener('submit', event => event.preventDefault());
-    form.addEventListener('input', filter);
-    form.addEventListener('change', filter);
-    form.addEventListener('reset', event => {
-      event.preventDefault(); search.value = ''; technology.value = '';
-      for (const input of categories) input.checked = input.value === '';
-      filter();
-    });
-    filter();
+
+    buscar.addEventListener('input', filtrar);
+    filtrar();
   </script>
-</BaseLayout>
-<style>
-  .category-filter:has(input:checked) { border-color: #10B981; background: #10B981; color: #0A0A0C; }
-  .category-filter:has(input:checked) span { color: inherit; }
-  .category-filter:has(input:focus-visible) { outline: 2px solid #10B981; outline-offset: 4px; }
-  .category-filter:hover { border-color: #52525b; }
-</style>
+</NotesLayout>

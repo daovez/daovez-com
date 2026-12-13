@@ -1,6 +1,141 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Buscador from '../components/inicio/Buscador.astro';
+import Continuar from '../components/inicio/Continuar.astro';
+import NotaRapida from '../components/inicio/NotaRapida.astro';
+import { apuntesPublicados, arbol, slugApunte, ordenApunte, nombreSerie, urlLista } from '../lib/notes';
+import { experimentos, urlExperimento, nombresEstado } from '../lib/lab';
+
+const apuntes = await apuntesPublicados();
+const recientes = [...apuntes]
+  .sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime() || ordenApunte(b) - ordenApunte(a))
+  .slice(0, 5);
+const carpetas = arbol(apuntes);
+// En curso o parados, los 3 actualizados más recientemente (experimentos() ya viene ordenado).
+const enMarcha = (await experimentos()).filter((e) => e.data.estado === 'en-curso' || e.data.estado === 'parado').slice(0, 3);
 ---
-<BaseLayout title="Aprende tecnología gratis">
-  <h1 class="sr-only">DAOVEZ Academy</h1>
+<BaseLayout title="Inicio">
+  <div class="panel">
+    <h1 class="sr-only">Inicio</h1>
+    <Buscador />
+
+    <div class="columnas">
+      <div class="izquierda">
+        <Continuar />
+
+        <section aria-labelledby="recientes-titulo">
+          <div class="cabecera">
+            <h2 id="recientes-titulo">Recientes</h2>
+            <a href="/apuntes" class="ver-todos">Ver todos</a>
+          </div>
+          {recientes.length > 0 ? (
+            <ul class="recientes">
+              {recientes.map((a) => (
+                <li>
+                  <a href={`/apuntes/${slugApunte(a)}`}>
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
+                    <span class="titulo">{a.data.titulo}</span>
+                    {a.data.serie && <span class="serie">{nombreSerie(a.data.serie)}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : <p class="vacio">Todavía no hay apuntes.</p>}
+        </section>
+      </div>
+
+      <div class="derecha">
+        <section aria-labelledby="carpetas-titulo">
+          <h2 id="carpetas-titulo">Carpetas</h2>
+          <ul class="carpetas">
+            {carpetas.map((c) => (
+              <li>
+                <a href={urlLista(c.categoria)} class:list={['carpeta', { vacia: c.total === 0 }]}>
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+                  <span class="nombre">{c.nombre}</span>
+                  <span class="total">{c.total} {c.total === 1 ? 'apunte' : 'apuntes'}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="lab-titulo">
+          <h2 id="lab-titulo">Lab en marcha</h2>
+          {enMarcha.length > 0 ? (
+            <ul class="lab">
+              {enMarcha.map((e) => (
+                <li>
+                  <a href={urlExperimento(e)}>
+                    <span class:list={['punto', e.data.estado]} aria-hidden="true"></span>
+                    <span class="textos">
+                      <span class="titulo">{e.data.titulo}</span>
+                      {e.data.siguiente && <span class="subtitulo">{e.data.siguiente}</span>}
+                    </span>
+                    <span class="estado">{nombresEstado[e.data.estado]}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : <p class="vacio">Nada en marcha.</p>}
+        </section>
+
+        <NotaRapida />
+      </div>
+    </div>
+  </div>
 </BaseLayout>
+
+<style>
+  .panel {
+    max-width: 1040px; margin: 0 auto; padding: 0 32px 64px;
+    background: #000; color: #f4f4f5; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px;
+  }
+  .columnas { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 32px; }
+  .izquierda { flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+  .derecha { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+
+  h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+  .cabecera { display: flex; justify-content: space-between; align-items: baseline; }
+  .ver-todos { color: #a1a1aa; font-size: 13px; }
+  .ver-todos:hover { color: #f4f4f5; }
+  .vacio { margin: 0; color: #a1a1aa; font-size: 13px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .icono { flex: none; width: 16px; height: 16px; fill: none; stroke: #a1a1aa; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Recientes */
+  .recientes { border-top: 1px solid #1f1f22; }
+  .recientes a { display: flex; align-items: center; gap: 12px; padding: 13px 4px; border-bottom: 1px solid #1f1f22; color: #f4f4f5; font-size: 14px; }
+  .recientes a:hover .titulo { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #52525b; }
+  .recientes .titulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recientes .serie { flex: none; color: #a1a1aa; font-size: 13px; }
+
+  /* Carpetas */
+  .carpetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .carpeta { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 14px; border: 1px solid #27272a; border-radius: 12px; color: #f4f4f5; transition: border-color .15s, background-color .15s; }
+  .carpeta:hover { border-color: #3f3f46; background: #0a0a0b; }
+  .carpeta .icono { width: 18px; height: 18px; margin-bottom: 6px; stroke: #d946ef; }
+  .carpeta .nombre { font-size: 14px; font-weight: 500; line-height: 1.3; }
+  .carpeta .total { color: #a1a1aa; font-size: 12px; }
+  .carpeta.vacia { border-color: #1f1f22; }
+  .carpeta.vacia .icono { stroke: #52525b; }
+  .carpeta.vacia .nombre { color: #a1a1aa; }
+
+  /* Lab en marcha */
+  .lab { display: flex; flex-direction: column; gap: 6px; }
+  .lab a { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; background: #0a0a0b; color: #f4f4f5; }
+  .lab a:hover { background: #111113; }
+  .punto { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #52525b; }
+  .punto.en-curso { background: #f59e0b; }
+  .lab .textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .lab .titulo, .lab .subtitulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lab .subtitulo { color: #a1a1aa; font-size: 12px; }
+  .lab .estado { flex: none; color: #a1a1aa; font-size: 12px; }
+
+  a:focus-visible { outline: 2px solid #a1a1aa; outline-offset: 2px; }
+
+  @media (max-width: 600px) {
+    .panel { padding: 0 20px 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .carpeta { transition: none; } }
+</style>

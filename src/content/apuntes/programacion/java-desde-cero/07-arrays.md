@@ -1,14 +1,11 @@
 ---
-slug: "java-arrays"
-title: "Arrays en Java"
-description: "Almacena varios valores del mismo tipo y recórrelos."
-category: "programacion"
-technology: "Java"
+titulo: "Arrays en Java"
+categoria: "programacion"
+serie: "java-desde-cero"
+orden: 7
 tags: ["Java", "Fundamentos"]
-level: "principiante"
-publishedAt: 2026-11-04
-draft: false
-order: 7
+fecha: 2026-11-04
+descripcion: "Almacena varios valores del mismo tipo y recórrelos."
 ---
 
 ## ¿Qué es un array?

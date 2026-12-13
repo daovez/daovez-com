@@ -1,13 +1,13 @@
 @import "tailwindcss";
-:root { color-scheme: dark; font-family: Arial, Helvetica, sans-serif; color: #e4e4e7; background: #0A0A0C; }
+:root { color-scheme: dark; font-family: Arial, Helvetica, sans-serif; color: #e4e4e7; background: #000; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 body { margin: 0; padding: 0; font-size: .875rem; -webkit-font-smoothing: antialiased; }
 a, button, input, select { -webkit-tap-highlight-color: transparent; }
 button, summary, select { cursor: pointer; }
 ::selection { background: #10B981; color: #0A0A0C; }
 .site-shell { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; min-height: 100svh; margin: 0; }
-.paper { min-width: 0; display: flex; flex-direction: column; background: #0A0A0C; }
+.paper { min-width: 0; display: flex; flex-direction: column; background: #000; }
 .paper > main > section { padding: 48px 40px 36px; }
 .paper > main > article { padding: 40px 32px 0; }
 h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400 !important; font-size: clamp(2rem, 3.4vw, 3.6rem) !important; line-height: 1.09 !important; letter-spacing: -.045em !important; text-wrap: balance; }

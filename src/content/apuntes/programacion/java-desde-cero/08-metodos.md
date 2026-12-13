@@ -1,14 +1,11 @@
 ---
-slug: "java-metodos"
-title: "Métodos en Java"
-description: "Organiza el código usando parámetros, return, void y static."
-category: "programacion"
-technology: "Java"
+titulo: "Métodos en Java"
+categoria: "programacion"
+serie: "java-desde-cero"
+orden: 8
 tags: ["Java", "Fundamentos"]
-level: "principiante"
-publishedAt: 2026-11-04
-draft: false
-order: 8
+fecha: 2026-11-04
+descripcion: "Organiza el código usando parámetros, return, void y static."
 ---
 
 ## ¿Qué es un método?

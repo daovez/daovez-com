@@ -1,0 +1,52 @@
+---
+import NotesLayout from '../../layouts/NotesLayout.astro';
+import { render } from 'astro:content';
+import { apuntesPublicados, slugApunte, nombresCategoria, nombreSerie, urlLista, type Apunte } from '../../lib/notes';
+
+export async function getStaticPaths() {
+  const apuntes = await apuntesPublicados();
+  return apuntes.map((apunte) => {
+    // Índice de la serie (o el propio apunte si no pertenece a ninguna), ya ordenado por "orden".
+    const indice = apunte.data.serie
+      ? apuntes.filter((a) => a.data.categoria === apunte.data.categoria && a.data.serie === apunte.data.serie)
+      : [apunte];
+    return { params: { slug: slugApunte(apunte) }, props: { apunte, indice } };
+  });
+}
+
+interface Props { apunte: Apunte; indice: Apunte[]; }
+const { apunte, indice } = Astro.props;
+const { Content } = await render(apunte);
+const { titulo, categoria, serie, descripcion } = apunte.data;
+
+const posicion = indice.findIndex((a) => a.id === apunte.id);
+const anterior = indice[posicion - 1];
+const siguiente = indice[posicion + 1];
+const url = (a: Apunte) => `/apuntes/${slugApunte(a)}`;
+---
+<NotesLayout title={titulo} description={descripcion} actual={apunte}>
+  <article
+    data-continuar={JSON.stringify({ titulo, ruta: url(apunte), categoria: nombresCategoria[categoria], serie: serie ? nombreSerie(serie) : '' })}
+  >
+    <p class="ruta">
+      <a href={urlLista(categoria)}>{nombresCategoria[categoria]}</a>
+      {serie && <> / <a href={urlLista(categoria, serie)}>{nombreSerie(serie)}</a></>}
+    </p>
+    <h1 class="apunte-titulo">{titulo}</h1>
+    <div class="nota"><Content /></div>
+
+    {(anterior || siguiente) && (
+      <nav class="paginacion" aria-label="Apuntes de la serie">
+        {anterior && <a class="anterior" href={url(anterior)} rel="prev" aria-label={`Anterior: ${anterior.data.titulo}`}>← anterior</a>}
+        {siguiente && <a class="siguiente" href={url(siguiente)} rel="next" aria-label={`Siguiente: ${siguiente.data.titulo}`}>siguiente →</a>}
+      </nav>
+    )}
+  </article>
+  <script>
+    // Guarda este apunte para "Continuar donde lo dejaste" en inicio.
+    const datos = document.querySelector<HTMLElement>('[data-continuar]')?.dataset.continuar;
+    if (datos) {
+      try { localStorage.setItem('inicio:continuar', datos); } catch { /* sin almacenamiento */ }
+    }
+  </script>
+</NotesLayout>

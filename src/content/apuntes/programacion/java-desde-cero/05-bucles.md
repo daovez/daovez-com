@@ -1,14 +1,11 @@
 ---
-slug: "java-bucles"
-title: "Bucles: for, while y do-while"
-description: "Repite instrucciones sin escribirlas muchas veces."
-category: "programacion"
-technology: "Java"
+titulo: "Bucles: for, while y do-while"
+categoria: "programacion"
+serie: "java-desde-cero"
+orden: 5
 tags: ["Java", "Fundamentos"]
-level: "principiante"
-publishedAt: 2026-11-04
-draft: false
-order: 5
+fecha: 2026-11-04
+descripcion: "Repite instrucciones sin escribirlas muchas veces."
 ---
 
 ## ¿Qué es un bucle?

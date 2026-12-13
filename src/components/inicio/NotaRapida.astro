@@ -1,0 +1,55 @@
+---
+// Nota rápida: solo en localStorage, guardado con debounce de 300 ms.
+---
+<section class="nota" aria-labelledby="nota-rapida-label">
+  <div class="cabecera">
+    <label id="nota-rapida-label" for="nota-rapida">Nota rápida</label>
+    <button type="button" class="copiar" data-copiar-nota>Copiar como .md</button>
+  </div>
+  <textarea id="nota-rapida" spellcheck="true"></textarea>
+  <p class="estado" role="status" aria-live="polite"></p>
+</section>
+
+<style>
+  .cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  label { font-size: 15px; font-weight: 600; }
+  .copiar { padding: 4px 10px; border: 1px solid #27272a; border-radius: 8px; background: none; color: #a1a1aa; font: inherit; font-size: 12px; cursor: pointer; }
+  .copiar:hover { color: #f4f4f5; border-color: #3f3f46; }
+  textarea {
+    display: block; width: 100%; height: 110px; padding: 12px 14px; resize: vertical;
+    background: #0a0a0b; color: #f4f4f5; font: inherit; font-size: 14px; line-height: 1.55;
+    border: 1px solid #27272a; border-radius: 12px;
+  }
+  textarea:focus { outline: none; border-color: #3f3f46; }
+  textarea:focus-visible { outline: 2px solid #3f3f46; outline-offset: 2px; }
+  .estado { min-height: 18px; margin: 6px 0 0; color: #a1a1aa; font-size: 12px; }
+</style>
+
+<script>
+  const CLAVE = 'inicio:nota';
+  const area = document.getElementById('nota-rapida') as HTMLTextAreaElement | null;
+  const boton = document.querySelector<HTMLButtonElement>('[data-copiar-nota]');
+  const estado = document.querySelector<HTMLElement>('.nota .estado');
+
+  if (area && boton && estado) {
+    try { area.value = localStorage.getItem(CLAVE) ?? ''; } catch { /* sin almacenamiento */ }
+
+    let temporizador: number | undefined;
+    area.addEventListener('input', () => {
+      window.clearTimeout(temporizador);
+      temporizador = window.setTimeout(() => {
+        try { localStorage.setItem(CLAVE, area.value); } catch { /* sin almacenamiento */ }
+      }, 300);
+    });
+
+    boton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(area.value);
+        estado.textContent = 'Copiado al portapapeles';
+      } catch {
+        estado.textContent = 'No se pudo copiar';
+      }
+      window.setTimeout(() => { estado.textContent = ''; }, 2500);
+    });
+  }
+</script>

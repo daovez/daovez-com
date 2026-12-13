@@ -1,0 +1,20 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Explorador from '../components/apuntes/Explorador.astro';
+import { apuntesPublicados, type Apunte } from '../lib/notes';
+import '../styles/apuntes.css';
+
+interface Props { title: string; description?: string; actual?: Apunte; }
+const { title, description = 'Mis apuntes de programación, inteligencia artificial, automatización y ciberseguridad.', actual } = Astro.props;
+const apuntes = await apuntesPublicados();
+---
+<BaseLayout title={title} description={description}>
+  <div class="cuaderno">
+    <aside class="lateral">
+      <Explorador apuntes={apuntes} actual={actual} />
+    </aside>
+    <div class="contenido">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,14 +1,11 @@
 ---
-slug: "java-variables-y-tipos"
-title: "Variables y tipos de datos"
-description: "Guarda números, texto y valores verdaderos o falsos."
-category: "programacion"
-technology: "Java"
+titulo: "Variables y tipos de datos"
+categoria: "programacion"
+serie: "java-desde-cero"
+orden: 2
 tags: ["Java", "Fundamentos"]
-level: "principiante"
-publishedAt: 2026-11-04
-draft: false
-order: 2
+fecha: 2026-11-04
+descripcion: "Guarda números, texto y valores verdaderos o falsos."
 ---
 
 ## ¿Qué es una variable?

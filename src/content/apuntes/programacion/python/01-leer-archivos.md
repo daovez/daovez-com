@@ -1,12 +1,12 @@
 ---
-slug: "python-leer-archivos"
-title: "Leer archivos de texto con Python"
-description: "Cómo abrir y leer un archivo de texto con UTF-8 y gestionar los errores más habituales."
-category: "programacion"
-technology: "Python"
+titulo: "Leer archivos de texto con Python"
+categoria: "programacion"
+serie: "python"
+orden: 1
 tags: ["archivos", "UTF-8", "pathlib"]
-publishedAt: 2026-11-04
-draft: true
+fecha: 2026-11-04
+descripcion: "Cómo abrir y leer un archivo de texto con UTF-8 y gestionar los errores más habituales."
+borrador: true
 ---
 
 Este apunte es una plantilla en borrador. Cambia los metadatos y el contenido antes de publicarlo.

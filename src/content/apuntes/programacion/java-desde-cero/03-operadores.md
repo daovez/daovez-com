@@ -1,14 +1,11 @@
 ---
-slug: "java-operadores"
-title: "Operadores en Java"
-description: "Realiza cálculos y combina condiciones."
-category: "programacion"
-technology: "Java"
+titulo: "Operadores en Java"
+categoria: "programacion"
+serie: "java-desde-cero"
+orden: 3
 tags: ["Java", "Fundamentos"]
-level: "principiante"
-publishedAt: 2026-11-04
-draft: false
-order: 3
+fecha: 2026-11-04
+descripcion: "Realiza cálculos y combina condiciones."
 ---
 
 ## Operadores aritméticos

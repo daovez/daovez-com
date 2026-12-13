@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { render } from 'astro:content';
+import { experimentos, actualizado, nombresEstado, formatoFecha, type Experimento } from '../../lib/lab';
+import '../../styles/lab.css';
+
+export async function getStaticPaths() {
+  return (await experimentos()).map((experimento) => ({ params: { slug: experimento.id }, props: { experimento } }));
+}
+
+interface Props { experimento: Experimento; }
+const { experimento } = Astro.props;
+const { Content } = await render(experimento);
+const { titulo, descripcion, estado, stack, siguiente, repo, demo } = experimento.data;
+const fecha = actualizado(experimento);
+---
+<BaseLayout title={titulo} description={descripcion}>
+  <article class="lab-pagina detalle">
+    <p class="ruta"><a href="/lab">Lab</a> / {titulo}</p>
+    <h1 class="titulo">{titulo}</h1>
+    {descripcion && <p class="descripcion">{descripcion}</p>}
+
+    <dl class="ficha">
+      <div>
+        <dt>Estado</dt>
+        <dd class="estado"><span class:list={['punto', estado]} aria-hidden="true"></span>{nombresEstado[estado]}</dd>
+      </div>
+      <div>
+        <dt>Actualizado</dt>
+        <dd><time datetime={fecha.toISOString()}>{formatoFecha(fecha)}</time></dd>
+      </div>
+      <div>
+        <dt>Stack</dt>
+        <dd>{stack.length > 0 ? <ul class="stack">{stack.map((s) => <li>{s}</li>)}</ul> : <span class="nada">—</span>}</dd>
+      </div>
+      <div>
+        <dt>Enlaces</dt>
+        <dd class="enlaces">
+          {repo && <a href={repo} target="_blank" rel="noopener noreferrer">Repo ↗<span class="sr-only"> (se abre en una pestaña nueva)</span></a>}
+          {demo && <a href={demo} target="_blank" rel="noopener noreferrer">Demo ↗<span class="sr-only"> (se abre en una pestaña nueva)</span></a>}
+          {!repo && !demo && <span class="nada">—</span>}
+        </dd>
+      </div>
+    </dl>
+
+    {siguiente && (
+      <div class="siguiente">
+        <div class="siguiente-interior">
+          <p class="siguiente-etiqueta">Siguiente paso</p>
+          <p class="siguiente-texto">{siguiente}</p>
+        </div>
+      </div>
+    )}
+
+    <section class="diario" aria-label="Diario de avances">
+      <Content />
+    </section>
+
+    <a href="/lab" class="volver">← Volver al lab</a>
+  </article>
+</BaseLayout>
+
+<style>
+  .detalle { max-width: 760px; }
+  .ruta { margin: 8px 0 12px; color: #a1a1aa; font-size: 13px; }
+  .ruta a:hover { color: #f4f4f5; }
+  .titulo { margin: 0; font-family: inherit; font-size: 32px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: -.02em !important; }
+  .descripcion { margin: 10px 0 0; color: #a1a1aa; font-size: 15px; }
+
+  .ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 24px 0 0; padding: 18px; border: 1px solid #27272a; border-radius: 12px; background: #0a0a0b; }
+  .ficha dt { margin-bottom: 6px; color: #a1a1aa; font-size: 12px; }
+  .ficha dd { margin: 0; font-size: 14px; }
+  .estado { display: flex; align-items: center; gap: 8px; }
+  .enlaces { display: flex; gap: 14px; }
+  .enlaces a { color: #f4f4f5; text-decoration: underline; text-decoration-color: #52525b; text-underline-offset: 3px; }
+  .enlaces a:hover { text-decoration-color: #d946ef; }
+  .nada { color: #52525b; }
+
+  .siguiente { margin-top: 16px; padding: 1px; border-radius: 12px; background: linear-gradient(90deg, #7c3aed, #d946ef 55%, #f59e0b); }
+  .siguiente-interior { padding: 14px 18px; border-radius: 11px; background: #0a0a0b; }
+  .siguiente-etiqueta { margin: 0 0 4px; color: #a1a1aa; font-size: 12px; }
+  .siguiente-texto { margin: 0; font-size: 16px; line-height: 1.5; }
+
+  /* Diario como línea de tiempo: cada "## fecha" es un hito */
+  .diario { position: relative; margin-top: 40px; padding-left: 24px; font-size: 15px; line-height: 1.7; color: #d4d4d8; overflow-wrap: anywhere; }
+  .diario::before { content: ''; position: absolute; left: 3.5px; top: 8px; bottom: 8px; width: 1px; background: #27272a; }
+  .diario :global(h2) { position: relative; margin: 32px 0 6px; color: #a1a1aa; font-size: 13px; font-weight: 500; line-height: 1.4; }
+  .diario :global(h2:first-child) { margin-top: 0; }
+  .diario :global(h2)::before { content: ''; position: absolute; left: -24px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #a1a1aa; box-shadow: 0 0 0 4px #000; }
+  .diario :global(h2:first-child)::before { background: #d946ef; }
+  .diario :global(h3) { margin: 1.4em 0 .4em; color: #f4f4f5; font-size: 15px; font-weight: 600; }
+  .diario :global(p), .diario :global(ul), .diario :global(ol) { margin: .6em 0; }
+  .diario :global(ul) { list-style: disc; padding-left: 1.3em; }
+  .diario :global(ol) { list-style: decimal; padding-left: 1.3em; }
+  .diario :global(a) { color: #f4f4f5; text-decoration: underline; text-decoration-color: #d946ef; text-underline-offset: 3px; }
+  .diario :global(strong) { color: #f4f4f5; font-weight: 600; }
+  .diario :global(:not(pre) > code) { font-family: var(--mono); font-size: .875em; padding: .15em .35em; border-radius: 6px; background: #18181b; color: #f4f4f5; }
+  /* Bloques de código: mismo estilo que en apuntes */
+  .diario :global(pre) { margin: 1.2em 0; padding: 18px 20px; overflow-x: auto; background: #0a0a0b !important; border: 1px solid #27272a; border-radius: 10px; font-family: var(--mono); font-size: 14px; line-height: 1.6; }
+  .diario :global(pre code) { font-family: inherit; }
+
+  .volver { display: inline-block; margin-top: 40px; color: #a1a1aa; font-size: 14px; }
+  .volver:hover { color: #f4f4f5; }
+
+  @media (max-width: 600px) {
+    .titulo { font-size: 26px !important; }
+    .ficha { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

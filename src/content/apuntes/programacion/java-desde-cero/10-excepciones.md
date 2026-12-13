@@ -1,14 +1,11 @@
 ---
-slug: "java-excepciones"
-title: "Excepciones y try-catch"
-description: "Aprende a responder a errores de ejecución esperados."
-category: "programacion"
-technology: "Java"
+titulo: "Excepciones y try-catch"
+categoria: "programacion"
+serie: "java-desde-cero"
+orden: 10
 tags: ["Java", "Fundamentos"]
-level: "principiante"
-publishedAt: 2026-11-04
-draft: false
-order: 10
+fecha: 2026-11-04
+descripcion: "Aprende a responder a errores de ejecución esperados."
 ---
 
 ## ¿Qué es una excepción?

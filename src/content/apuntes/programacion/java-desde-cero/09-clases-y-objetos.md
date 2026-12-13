@@ -1,14 +1,11 @@
 ---
-slug: "java-clases-y-objetos"
-title: "Clases y objetos"
-description: "Primeros pasos en programación orientada a objetos."
-category: "programacion"
-technology: "Java"
+titulo: "Clases y objetos"
+categoria: "programacion"
+serie: "java-desde-cero"
+orden: 9
 tags: ["Java", "Fundamentos"]
-level: "principiante"
-publishedAt: 2026-11-04
-draft: false
-order: 9
+fecha: 2026-11-04
+descripcion: "Primeros pasos en programación orientada a objetos."
 ---
 
 ## Clase y objeto

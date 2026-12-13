@@ -1,0 +1,206 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { experimentos, actualizado, urlExperimento, nombresEstado, formatoFecha, type Experimento } from '../../lib/lab';
+import '../../styles/lab.css';
+
+const todos = await experimentos();
+const columnas = (['en-curso', 'parado', 'hecho'] as const).map((estado) => ({
+  estado,
+  nombre: nombresEstado[estado],
+  items: todos.filter((e) => e.data.estado === estado),
+}));
+const ideas = todos.filter((e) => e.data.estado === 'idea');
+
+const normalizar = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('es');
+const buscable = (e: Experimento) => normalizar([e.data.titulo, ...e.data.stack].join(' '));
+---
+<BaseLayout title="Lab">
+  <div class="lab-pagina">
+    <h1 class="sr-only">Lab</h1>
+
+    <div class="barra">
+      <div class="filtro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <label for="filtrar-lab" class="sr-only">Filtrar experimentos por título o stack</label>
+        <input id="filtrar-lab" type="search" placeholder="Filtrar experimentos…" autocomplete="off" spellcheck="false" />
+      </div>
+    </div>
+
+    <!-- En móvil, las columnas pasan a pestañas -->
+    <div class="pestanas" role="tablist" aria-label="Estado">
+      {columnas.map((c, i) => (
+        <button type="button" role="tab" id={`tab-${c.estado}`} aria-controls={`col-${c.estado}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+          {c.nombre} <span class="contador" data-contador={c.estado}>{c.items.length}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="tablero">
+      {columnas.map((c, i) => (
+        <section class="columna" id={`col-${c.estado}`} role="tabpanel" aria-labelledby={`cab-${c.estado}`} data-activa={i === 0 ? 'true' : 'false'}>
+          <h2 class="cabecera" id={`cab-${c.estado}`}>
+            <span class:list={['punto', c.estado]} aria-hidden="true"></span>
+            <span>{c.nombre}</span>
+            <span class="contador" data-contador={c.estado}>{c.items.length}</span>
+          </h2>
+          <ul class="tarjetas">
+            {c.items.map((e) => (
+              <li class="marco" data-item data-buscar={buscable(e)}>
+                <article class="tarjeta">
+                  <h3 class="titulo"><a href={urlExperimento(e)}>{e.data.titulo}</a></h3>
+                  {e.data.descripcion && <p class="descripcion">{e.data.descripcion}</p>}
+                  {e.data.siguiente && <p class="siguiente">→ Siguiente: {e.data.siguiente}</p>}
+                  {e.data.stack.length > 0 && <ul class="stack" aria-label="Stack">{e.data.stack.map((s) => <li>{s}</li>)}</ul>}
+                  <div class="pie">
+                    <time datetime={actualizado(e).toISOString()} data-relativa>actualizado el {formatoFecha(actualizado(e))}</time>
+                    <span class="enlaces">
+                      {e.data.repo && (
+                        <a href={e.data.repo} target="_blank" rel="noopener noreferrer" aria-label={`Repositorio de ${e.data.titulo} (se abre en una pestaña nueva)`}>
+                          <svg class="icono-enlace" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16" /></svg>
+                        </a>
+                      )}
+                      {e.data.demo && (
+                        <a href={e.data.demo} target="_blank" rel="noopener noreferrer" aria-label={`Demo de ${e.data.titulo} (se abre en una pestaña nueva)`}>
+                          <svg class="icono-enlace" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" /></svg>
+                        </a>
+                      )}
+                    </span>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+          <p class="vacia" data-vacia hidden={c.items.length > 0}>Nada por aquí.</p>
+        </section>
+      ))}
+    </div>
+
+    <section class="ideas" aria-labelledby="ideas-titulo">
+      <h2 id="ideas-titulo" class="cabecera">
+        <span class="punto idea" aria-hidden="true"></span>
+        <span>Ideas</span>
+        <span class="contador" data-contador="idea">{ideas.length}</span>
+      </h2>
+      {ideas.length > 0 ? (
+        <ul>
+          {ideas.map((e) => (
+            <li data-item data-buscar={buscable(e)}>
+              <a href={urlExperimento(e)}>
+                <span class="idea-titulo">{e.data.titulo}</span>
+                <time datetime={actualizado(e).toISOString()}>{formatoFecha(actualizado(e))}</time>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : <p class="vacia">Sin ideas apuntadas.</p>}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Barra: 92px del header − 68px del navbar + 8px = 32px bajo el navbar */
+  .barra { margin: 8px 0 28px; }
+  .filtro { position: relative; max-width: 420px; }
+  .filtro svg { position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); fill: none; stroke: #a1a1aa; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+  .filtro input { width: 100%; height: 44px; padding: 0 14px 0 40px; background: transparent; color: #f4f4f5; font: inherit; font-size: 14px; border: 1px solid #27272a; border-radius: 10px; }
+  .filtro input::placeholder { color: #71717a; }
+  .filtro input:focus { outline: none; border-color: #3f3f46; }
+  .filtro input:focus-visible { outline: 2px solid #d946ef; outline-offset: 2px; }
+
+  .cabecera { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+  .contador { color: #a1a1aa; font-weight: 400; font-size: 13px; }
+  .vacia { margin: 0; padding: 14px 2px; color: #52525b; font-size: 13px; }
+
+  /* Tablero */
+  .pestanas { display: none; }
+  .tablero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .tarjetas { display: flex; flex-direction: column; gap: 10px; }
+
+  /* Tarjeta: el wrapper pinta el borde (gris; degradado al pasar el ratón) */
+  .marco { padding: 1px; border-radius: 14px; background: #27272a; }
+  .marco:hover, .marco:focus-within { background: linear-gradient(90deg, #7c3aed, #d946ef 55%, #f59e0b); }
+  .tarjeta { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 15px; border-radius: 13px; background: #0a0a0b; }
+  .titulo { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .titulo a { color: #f4f4f5; }
+  .titulo a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } /* toda la tarjeta enlaza al detalle */
+  .titulo a:focus-visible { outline: none; }
+  .marco:has(.titulo a:focus-visible) { outline: 2px solid #d946ef; outline-offset: 2px; }
+  .descripcion { margin: 0; color: #a1a1aa; font-size: 14px; line-height: 1.5; }
+  .siguiente { margin: 0; padding: 8px 10px; border-radius: 8px; background: #18181b; color: #f4f4f5; font-size: 13px; line-height: 1.45; }
+  .pie { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #a1a1aa; font-size: 12px; }
+  .enlaces { display: flex; gap: 4px; }
+  .enlaces a { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: #a1a1aa; }
+  .enlaces a:hover { color: #f4f4f5; background: #18181b; }
+
+  /* Ideas: lista compacta */
+  .ideas { margin-top: 40px; }
+  .ideas a { display: flex; justify-content: space-between; gap: 16px; padding: 10px 2px; border-bottom: 1px solid #1f1f22; color: #a1a1aa; font-size: 14px; }
+  .ideas li:first-child a { border-top: 1px solid #1f1f22; }
+  .ideas a:hover .idea-titulo { color: #f4f4f5; }
+  .ideas time { flex: none; color: #71717a; font-size: 12px; }
+
+  /* Móvil: pestañas */
+  @media (max-width: 767px) {
+    .pestanas { display: flex; gap: 6px; margin-bottom: 16px; }
+    .pestanas button {
+      flex: 1; height: 38px; padding: 0 10px; border: 1px solid #27272a; border-radius: 999px;
+      background: none; color: #d4d4d8; font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .pestanas button[aria-selected="true"] { border-color: transparent; background: linear-gradient(90deg, #7c3aed, #d946ef 55%, #f59e0b); color: #fff; }
+    .pestanas button[aria-selected="true"] .contador { color: rgb(255 255 255 / .8); }
+    .tablero { grid-template-columns: minmax(0, 1fr); }
+    .columna[data-activa="false"] { display: none; }
+    .columna > .cabecera { display: none; }
+  }
+</style>
+
+<script>
+  const normalizar = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('es');
+
+  // "hace X días", calculado al abrir la página (el HTML se genera en el build).
+  const dia = 86_400_000;
+  for (const t of document.querySelectorAll<HTMLTimeElement>('time[data-relativa]')) {
+    const dias = Math.max(0, Math.floor((Date.now() - new Date(t.dateTime).getTime()) / dia));
+    t.textContent = dias === 0 ? 'actualizado hoy' : dias === 1 ? 'actualizado ayer' : `actualizado hace ${dias} días`;
+  }
+
+  // Filtro por título y stack.
+  const input = document.getElementById('filtrar-lab') as HTMLInputElement | null;
+  input?.addEventListener('input', () => {
+    const palabras = normalizar(input.value.trim()).split(/\s+/).filter(Boolean);
+    for (const seccion of document.querySelectorAll<HTMLElement>('.columna, .ideas')) {
+      let visibles = 0;
+      for (const item of seccion.querySelectorAll<HTMLElement>('[data-item]')) {
+        const ok = palabras.every((p) => (item.dataset.buscar ?? '').includes(p));
+        item.hidden = !ok;
+        if (ok) visibles++;
+      }
+      const estado = seccion.id ? seccion.id.replace('col-', '') : 'idea';
+      document.querySelectorAll(`[data-contador="${estado}"]`).forEach((c) => { c.textContent = String(visibles); });
+      const vacia = seccion.querySelector<HTMLElement>('[data-vacia]');
+      if (vacia) vacia.hidden = visibles > 0;
+    }
+  });
+
+  // Pestañas (solo visibles en móvil).
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.pestanas [role="tab"]')];
+  const activar = (tab: HTMLButtonElement) => {
+    for (const t of tabs) {
+      const activa = t === tab;
+      t.setAttribute('aria-selected', String(activa));
+      t.tabIndex = activa ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')!)?.setAttribute('data-activa', String(activa));
+    }
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => activar(tab));
+    tab.addEventListener('keydown', (evento) => {
+      const paso = evento.key === 'ArrowRight' ? 1 : evento.key === 'ArrowLeft' ? -1 : 0;
+      if (!paso) return;
+      evento.preventDefault();
+      const siguiente = tabs[(i + paso + tabs.length) % tabs.length];
+      activar(siguiente);
+      siguiente.focus();
+    });
+  });
+</script>

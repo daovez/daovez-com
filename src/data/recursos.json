@@ -1,0 +1,42 @@
+[
+  {
+    "id": "python",
+    "titulo": "Python",
+    "url": "https://docs.python.org/es/3/",
+    "categoria": "programacion",
+    "tipo": "docs",
+    "descripcion": "Tutorial y referencia del lenguaje."
+  },
+  {
+    "id": "mdn",
+    "titulo": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/es/",
+    "categoria": "programacion",
+    "tipo": "docs",
+    "descripcion": "Documentación de HTML, CSS y JavaScript."
+  },
+  {
+    "id": "n8n",
+    "titulo": "n8n",
+    "url": "https://docs.n8n.io/",
+    "categoria": "automatizacion",
+    "tipo": "docs",
+    "descripcion": "Documentación para crear automatizaciones."
+  },
+  {
+    "id": "hugging-face-learn",
+    "titulo": "Hugging Face Learn",
+    "url": "https://huggingface.co/learn",
+    "categoria": "ia",
+    "tipo": "curso",
+    "descripcion": "Materiales para explorar modelos e inteligencia artificial."
+  },
+  {
+    "id": "owasp",
+    "titulo": "OWASP",
+    "url": "https://owasp.org/",
+    "categoria": "ciberseguridad",
+    "tipo": "docs",
+    "descripcion": "Guías y proyectos de seguridad de aplicaciones."
+  }
+]

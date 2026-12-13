@@ -1,14 +1,11 @@
 ---
-slug: "java-condicionales"
-title: "Condicionales: if, else y switch"
-description: "Decide qué instrucciones ejecutar según una condición."
-category: "programacion"
-technology: "Java"
+titulo: "Condicionales: if, else y switch"
+categoria: "programacion"
+serie: "java-desde-cero"
+orden: 4
 tags: ["Java", "Fundamentos"]
-level: "principiante"
-publishedAt: 2026-11-04
-draft: false
-order: 4
+fecha: 2026-11-04
+descripcion: "Decide qué instrucciones ejecutar según una condición."
 ---
 
 ## ¿Para qué sirven?

@@ -1,14 +1,11 @@
 ---
-slug: "java-strings"
-title: "Strings y métodos útiles"
-description: "Trabaja con texto usando length, charAt, equals y substring."
-category: "programacion"
-technology: "Java"
+titulo: "Strings y métodos útiles"
+categoria: "programacion"
+serie: "java-desde-cero"
+orden: 6
 tags: ["Java", "Fundamentos"]
-level: "principiante"
-publishedAt: 2026-11-04
-draft: false
-order: 6
+fecha: 2026-11-04
+descripcion: "Trabaja con texto usando length, charAt, equals y substring."
 ---
 
 ## ¿Qué es String?

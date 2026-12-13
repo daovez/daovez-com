@@ -4,47 +4,71 @@ const links = [
   { href: '/', label: 'Inicio' },
   { href: '/apuntes', label: 'Apuntes' },
   { href: '/recursos', label: 'Recursos' },
-  { href: 'https://daovez.dev/blog/', label: 'Blog' },
+  { href: '/lab', label: 'Lab' },
 ];
-const brands = [
-  { href: '/', src: '/logo-daovez-nav.png', label: 'DAOVEZ Academy, inicio' },
-];
+const isCurrent = (href: string) => (href === '/' ? currentPath === '/' : currentPath.startsWith(href));
 ---
-<header class="bg-[#0A0A0C]">
-  <nav aria-label="Logo" class="site-brands">
-    {brands.map((brand) => (
-      <a href={brand.href} aria-label={brand.label}>
-        <img src={brand.src} alt="" width="32" height="40" decoding="async" />
-      </a>
-    ))}
-  </nav>
-  <div class="mx-auto flex min-h-[92px] max-w-5xl flex-wrap items-center justify-end gap-3 py-4 pl-[72px] pr-5 sm:pl-5">
-    <nav aria-label="Navegación principal" class="min-w-0">
-      <ul class="flex flex-wrap items-center gap-1 text-xs text-[#a1a1aa]">
-        {links.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              class:list={[
-                'rounded-none px-2.5 py-2 transition-colors hover:text-white',
-                (link.href === '/' ? currentPath === '/' : currentPath.startsWith(link.href)) ? 'text-white underline underline-offset-4' : '',
-              ]}
-              aria-current={currentPath === link.href ? 'page' : link.href !== '/' && currentPath.startsWith(link.href) ? 'location' : undefined}
-            >{link.label}</a>
-          </li>
-        ))}
-      </ul>
+<header class="site-header">
+  <a class="site-brand" href="/" aria-label="DAOVEZ Academy, inicio">
+    <img src="/logo-daovez-nav.png" alt="" width="32" height="40" decoding="async" />
+  </a>
+  <div id="site-navigation">
+    <nav aria-label="Navegación principal">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          aria-current={currentPath === link.href ? 'page' : isCurrent(link.href) ? 'location' : undefined}
+        >{link.label}</a>
+      ))}
     </nav>
   </div>
 </header>
 <style>
-  /* Misma posición y tamaño que el logo de daovez.dev */
-  .site-brands { position: fixed; z-index: 101; top: max(24px, env(safe-area-inset-top)); left: max(clamp(20px, 5vw, 80px), 50vw - 660px); display: flex; }
-  .site-brands a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; }
-  .site-brands img { display: block; width: 32px; height: auto; }
-  .site-brands a:focus-visible { outline: 2px solid #10B981; outline-offset: 5px; }
-  @media (width <= 600px) {
-    .site-brands { left: 14px; }
-    .site-brands img { width: 26px; }
+  /* Réplica del logo y el menú de daovez.dev */
+  @font-face { font-family: Ubuntu; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/ubuntu-latin-400.woff2) format('woff2'); }
+  .site-header { --navigation-top: max(24px, env(safe-area-inset-top)); height: calc(var(--navigation-top) + 68px); }
+
+  .site-brand { position: fixed; z-index: 101; top: var(--navigation-top); left: max(clamp(20px, 5vw, 80px), 50vw - 660px); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; }
+  .site-brand img { display: block; width: 32px; height: auto; }
+
+  #site-navigation { position: fixed; z-index: 100; top: var(--navigation-top); inset-inline: 0; width: max-content; max-width: calc(100% - 40px); margin-inline: auto; }
+  /* Cristal translúcido con los colores del logo: azul → violeta → magenta → naranja */
+  #site-navigation nav {
+    display: flex; justify-content: center; align-items: center; gap: 4px; min-height: 36px; padding: 3px;
+    font-family: Ubuntu, sans-serif; font-size: 13px; color: #fff; text-transform: lowercase;
+    position: relative; border: 1px solid transparent; border-radius: 10px;
+    background: linear-gradient(135deg, rgb(52 22 255 / .07), rgb(160 0 255 / .05) 35%, rgb(255 20 130 / .05) 70%, rgb(255 170 0 / .07)) padding-box;
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .08);
   }
+  /* Borde degradado con máscara: el interior queda transparente */
+  #site-navigation nav::before {
+    content: ''; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(135deg, rgb(70 40 255 / .6), rgb(176 0 255 / .45) 35%, rgb(255 30 130 / .45) 70%, rgb(255 190 0 / .6));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  #site-navigation a { display: block; min-height: 36px; padding: 8px 12px; line-height: 20px; color: rgb(255 255 255 / .82); letter-spacing: .015em; white-space: nowrap; border-radius: 7px; transition: color .18s, background-color .18s; }
+  #site-navigation a:hover, #site-navigation a:focus-visible { color: #fff; background: rgb(255 255 255 / .08); }
+  #site-navigation a[aria-current] {
+    color: #fff; text-decoration: none;
+    background: linear-gradient(135deg, rgb(70 40 255 / .55), rgb(176 0 255 / .45) 40%, rgb(255 30 130 / .45) 75%, rgb(255 170 0 / .55));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 1px rgb(255 255 255 / .12);
+  }
+  #site-navigation a[aria-current]:hover, #site-navigation a[aria-current]:focus-visible { color: #fff; }
+  .site-brand:focus-visible, #site-navigation a:focus-visible { outline: 2px solid #c084fc; outline-offset: 5px; }
+
+  @media (width <= 600px) {
+    .site-header { --navigation-top: 24px; }
+    .site-brand { left: 14px; }
+    .site-brand img { width: 26px; }
+    /* Con cuatro enlaces, el menú se alinea a la derecha para no tapar el logo */
+    #site-navigation { inset-inline: auto 14px; max-width: calc(100% - 76px); margin: 0; }
+    #site-navigation nav { gap: 2px; }
+    #site-navigation a { padding: 8px 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #site-navigation a { transition: none; } }
+  @supports not (backdrop-filter: blur(1px)) { #site-navigation nav { background-color: rgb(8 8 13 / .85); } }
 </style>

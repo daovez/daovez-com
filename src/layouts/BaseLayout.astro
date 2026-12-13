@@ -10,15 +10,19 @@ const { title, description = 'Apuntes gratuitos de programación, inteligencia a
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0A0A0C" />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/ubuntu-latin-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <title>{title} | DAOVEZ Academy</title>
     <meta property="og:title" content={`${title} | DAOVEZ Academy`} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
     <slot name="head" />
   </head>
   <body class="min-h-screen flex flex-col">
@@ -29,5 +33,14 @@ const { title, description = 'Apuntes gratuitos de programación, inteligencia a
         <main id="contenido" class="flex-1"><slot /></main>
       </div>
     </div>
+    <script>
+      // Ctrl/Cmd+K: enfoca el buscador de la página; si no hay, lleva a inicio, donde se enfoca solo.
+      document.addEventListener('keydown', (evento) => {
+        if (!(evento.ctrlKey || evento.metaKey) || evento.key.toLowerCase() !== 'k') return;
+        evento.preventDefault();
+        const buscador = document.querySelector<HTMLInputElement>('[data-buscador-global]') ?? document.querySelector<HTMLInputElement>('input[type="search"]');
+        if (buscador) { buscador.focus(); buscador.select(); } else { location.href = '/'; }
+      });
+    </script>
   </body>
 </html>

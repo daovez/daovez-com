@@ -1,18 +1,172 @@
-﻿---
+---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const resources = [
-  { title: 'Python', description: 'Tutorial y referencia del lenguaje.', category: 'Programación', href: 'https://docs.python.org/es/3/' },
-  { title: 'MDN Web Docs', description: 'Documentación de HTML, CSS y JavaScript.', category: 'Programación', href: 'https://developer.mozilla.org/es/' },
-  { title: 'n8n', description: 'Documentación para crear automatizaciones.', category: 'Automatización', href: 'https://docs.n8n.io/' },
-  { title: 'Hugging Face Learn', description: 'Materiales para explorar modelos e inteligencia artificial.', category: 'Inteligencia artificial', href: 'https://huggingface.co/learn' },
-  { title: 'OWASP', description: 'Guías y proyectos de seguridad de aplicaciones.', category: 'Ciberseguridad', href: 'https://owasp.org/' },
-];
+import { todosLosRecursos, porCategoria, tiposRecurso, nombresTipo, dominio, favicon, urlApuntes, type Recurso } from '../lib/recursos';
+
+const recursos = await todosLosRecursos();
+const fijados = recursos.filter((r) => r.data.fijado);
+const grupos = porCategoria(recursos);
+
+const normalizar = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('es');
+const buscable = (r: Recurso) => normalizar([r.data.titulo, r.data.descripcion, dominio(r.data.url)].join(' '));
+const inicial = (r: Recurso) => r.data.titulo.trim().charAt(0).toUpperCase();
+// Si el favicon no carga, se muestra un cuadrado con la inicial.
+const sinIcono = "this.parentElement.classList.add('sin-icono');this.remove()";
 ---
 <BaseLayout title="Recursos">
-  <section class="mx-auto max-w-5xl px-5 py-8 sm:py-12">
-    <header class="max-w-xl"><p class="text-xs font-medium tracking-widest text-white">PARA TENER A MANO</p><h1 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Recursos</h1><p class="mt-3 text-sm leading-relaxed text-[#a1a1aa]">Documentación y materiales de consulta para seguir aprendiendo.</p></header>
-    <ul class="mt-7 divide-y divide-[#27272C] border-y border-[#27272C]">
-      {resources.map(resource => <li><a href={resource.href} class="group flex items-center justify-between gap-4 py-4"><div><p class="text-xs text-[#a1a1aa]">{resource.category}</p><h2 class="mt-1 text-sm font-medium group-hover:text-white">{resource.title}</h2><p class="mt-1 text-sm text-[#a1a1aa]">{resource.description}</p></div><span aria-hidden="true" class="text-[#8b8b93] group-hover:text-white">↗</span></a></li>)}
-    </ul>
-  </section>
+  <div class="recursos">
+    <h1 class="sr-only">Recursos</h1>
+
+    <div class="barra">
+      <div class="filtro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <label for="filtrar" class="sr-only">Filtrar recursos por nombre, descripción o dominio</label>
+        <input id="filtrar" type="search" placeholder="Filtrar recursos…" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="chips" role="group" aria-label="Tipo de recurso">
+        <button type="button" class="chip" data-tipo="" aria-pressed="true">Todos</button>
+        {tiposRecurso.map((tipo) => <button type="button" class="chip" data-tipo={tipo} aria-pressed="false">{nombresTipo[tipo]}</button>)}
+      </div>
+    </div>
+
+    {fijados.length > 0 && (
+      <section class="fijados" aria-labelledby="fijados-titulo" data-seccion>
+        <h2 id="fijados-titulo" class="subtitulo">Fijados</h2>
+        <ul class="rejilla">
+          {fijados.map((r) => (
+            <li data-recurso data-tipo={r.data.tipo} data-buscar={buscable(r)}>
+              <a class="tarjeta" href={r.data.url} target="_blank" rel="noopener noreferrer">
+                <span class="favicon grande" data-inicial={inicial(r)}><img src={favicon(r.data.url)} alt="" width="28" height="28" loading="lazy" onerror={sinIcono} /></span>
+                <span class="nombre">{r.data.titulo}</span>
+                <span class="sr-only">(se abre en una pestaña nueva)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {grupos.map((g) => (
+      <section class="categoria" aria-labelledby={`cat-${g.categoria}`} data-seccion>
+        <h2 id={`cat-${g.categoria}`} class="cabecera">
+          <svg class="carpeta" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+          <span>{g.nombre}</span>
+          <span class="contador" data-contador>{g.recursos.length}</span>
+        </h2>
+        <ul>
+          {g.recursos.map((r) => (
+            <li class="fila" data-recurso data-tipo={r.data.tipo} data-buscar={buscable(r)}>
+              <span class="favicon" data-inicial={inicial(r)}><img src={favicon(r.data.url)} alt="" width="24" height="24" loading="lazy" onerror={sinIcono} /></span>
+              <a class="enlace" href={r.data.url} target="_blank" rel="noopener noreferrer">{r.data.titulo}<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
+              <span class="descripcion">{r.data.descripcion}</span>
+              {r.data.apuntes && <a class="mis-apuntes" href={urlApuntes(r.data.apuntes)}>Mis apuntes →</a>}
+              <span class="tipo">{nombresTipo[r.data.tipo]}</span>
+              <svg class="externo" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <p class="vacio" data-vacio hidden>No hay recursos que coincidan.</p>
+  </div>
 </BaseLayout>
+
+<style>
+  .recursos {
+    max-width: 1040px; margin: 0 auto; padding: 0 32px 64px;
+    background: #000; color: #f4f4f5; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px;
+  }
+  ul { list-style: none; margin: 0; padding: 0; }
+  :focus-visible { outline: 2px solid #d946ef; outline-offset: 2px; }
+
+  /* Barra superior: 92px del header − 68px del navbar + 8px = 32px bajo el navbar */
+  .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 8px 0 32px; }
+  .filtro { position: relative; flex: 1 1 260px; }
+  .filtro svg { position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); fill: none; stroke: #a1a1aa; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+  .filtro input { width: 100%; height: 44px; padding: 0 14px 0 40px; background: transparent; color: #f4f4f5; font: inherit; font-size: 14px; border: 1px solid #27272a; border-radius: 10px; }
+  .filtro input::placeholder { color: #71717a; }
+  .filtro input:focus { outline: none; border-color: #3f3f46; }
+  .filtro input:focus-visible { outline: 2px solid #d946ef; outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { height: 36px; padding: 0 14px; border: 1px solid #27272a; border-radius: 999px; background: none; color: #d4d4d8; font: inherit; font-size: 13px; cursor: pointer; transition: border-color .15s, color .15s; }
+  .chip:hover { border-color: #3f3f46; color: #f4f4f5; }
+  .chip[aria-pressed="true"] { border-color: transparent; background: linear-gradient(90deg, #7c3aed, #d946ef 55%, #f59e0b); color: #fff; }
+
+  /* Fijados */
+  .fijados { margin-bottom: 32px; }
+  .subtitulo { margin: 0 0 10px; color: #a1a1aa; font-size: 13px; font-weight: 600; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .tarjeta { display: flex; align-items: center; gap: 10px; height: 100%; padding: 12px; border: 1px solid #27272a; border-radius: 12px; background: #0a0a0b; color: #f4f4f5; transition: border-color .15s; }
+  .tarjeta:hover { border-color: #3f3f46; }
+  .tarjeta .nombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+
+  /* Favicons (con inicial si no cargan) */
+  .favicon { flex: none; display: grid; place-items: center; width: 24px; height: 24px; overflow: hidden; border-radius: 6px; }
+  .favicon.grande { width: 28px; height: 28px; border-radius: 7px; }
+  .favicon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .favicon.sin-icono { background: #27272a; }
+  .favicon.sin-icono::before { content: attr(data-inicial); color: #f4f4f5; font-size: 12px; font-weight: 600; }
+
+  /* Categorías */
+  .categoria + .categoria { margin-top: 32px; }
+  .cabecera { display: flex; align-items: center; gap: 8px; margin: 0; padding-bottom: 10px; border-bottom: 1px solid #27272a; font-size: 15px; font-weight: 600; }
+  .carpeta { width: 16px; height: 16px; fill: none; stroke: #a1a1aa; stroke-width: 1.6; stroke-linejoin: round; }
+  .contador { color: #a1a1aa; font-weight: 400; font-size: 13px; }
+
+  /* Filas: toda la fila abre el recurso; "Mis apuntes" va por encima como enlace aparte */
+  .fila { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 4px; border-bottom: 1px solid #1f1f22; border-radius: 6px; transition: background-color .15s; }
+  .fila:hover { background: #0a0a0b; }
+  .enlace { flex: none; color: #e4e4e7; font-size: 15px; font-weight: 500; }
+  .enlace::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .fila:hover .enlace { color: #fff; }
+  .descripcion { flex: 1 1 200px; min-width: 0; color: #a1a1aa; font-size: 14px; }
+  .mis-apuntes { position: relative; z-index: 1; color: #d946ef; font-size: 12px; white-space: nowrap; }
+  .mis-apuntes:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tipo { padding: 2px 7px; border: 1px solid #27272a; border-radius: 6px; color: #a1a1aa; font-size: 12px; }
+  .externo { width: 14px; height: 14px; fill: none; stroke: #71717a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .fila:hover .externo { stroke: #a1a1aa; }
+
+  .vacio { color: #a1a1aa; }
+
+  @media (max-width: 600px) {
+    .recursos { padding: 0 20px 48px; }
+    .descripcion { flex-basis: 100%; order: 5; }
+  }
+  @media (prefers-reduced-motion: reduce) { .chip, .tarjeta, .fila { transition: none; } }
+</style>
+
+<script>
+  const normalizar = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('es');
+  const input = document.getElementById('filtrar') as HTMLInputElement | null;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const secciones = [...document.querySelectorAll<HTMLElement>('[data-seccion]')];
+  const vacio = document.querySelector<HTMLElement>('[data-vacio]');
+  let tipo = '';
+
+  function filtrar() {
+    const palabras = normalizar(input?.value.trim() ?? '').split(/\s+/).filter(Boolean);
+    let total = 0;
+    for (const seccion of secciones) {
+      let visibles = 0;
+      for (const item of seccion.querySelectorAll<HTMLElement>('[data-recurso]')) {
+        const ok = (!tipo || item.dataset.tipo === tipo) && palabras.every((p) => (item.dataset.buscar ?? '').includes(p));
+        item.hidden = !ok;
+        if (ok) visibles++;
+      }
+      seccion.hidden = visibles === 0;
+      const contador = seccion.querySelector('[data-contador]');
+      if (contador) contador.textContent = String(visibles);
+      total += visibles;
+    }
+    if (vacio) vacio.hidden = total > 0;
+  }
+
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      tipo = chip.dataset.tipo ?? '';
+      for (const otro of chips) otro.setAttribute('aria-pressed', String(otro === chip));
+      filtrar();
+    });
+  }
+  input?.addEventListener('input', filtrar);
+</script>
