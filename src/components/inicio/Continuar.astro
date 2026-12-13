@@ -18,7 +18,7 @@ import Icon from '../ui/Icon.astro';
   .interior { display: flex; align-items: center; gap: 20px; padding: 21px 23px; }
   .texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .etiqueta { color: var(--muted); font-size: 12px; }
-  .titulo { font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+  .titulo { font-size: clamp(18px, .9rem + 1vw, 21px); font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
   .ruta { color: var(--muted); font-size: 13px; }
   .boton { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #000; transition: transform .15s; }
   :global(.continuar:hover) .boton { transform: translateX(2px); }

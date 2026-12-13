@@ -57,6 +57,8 @@ const isCurrent = (href: string) => (href === '/' ? currentPath === '/' : curren
     background: linear-gradient(135deg, rgb(70 40 255 / .55), rgb(176 0 255 / .45) 40%, rgb(255 30 130 / .45) 75%, rgb(255 170 0 / .55));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 1px rgb(255 255 255 / .12);
   }
+  /* Pantallas táctiles: la zona pulsable crece hasta 44px sin cambiar la píldora */
+  @media (pointer: coarse) { #site-navigation a { position: relative; } #site-navigation a::after { content: ''; position: absolute; inset: -4px 0; } }
   #site-navigation a[aria-current]:hover, #site-navigation a[aria-current]:focus-visible { color: #fff; }
   .site-brand:focus-visible, #site-navigation a:focus-visible { outline: 2px solid #c084fc; outline-offset: 5px; }
 

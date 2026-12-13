@@ -2,6 +2,9 @@
 .cuaderno {
   display: flex;
   flex-wrap: wrap;
+  max-width: var(--marco);
+  margin: 0 auto;
+  padding-inline: var(--marco-pad);
   min-height: calc(100svh - var(--nav-alto));
 }
 .defs { position: absolute; width: 0; height: 0; }
@@ -10,18 +13,19 @@
 .lateral {
   flex: 0 0 260px;
   width: 260px;
-  padding: 8px 12px 28px;
+  padding: var(--arranque) 12px 28px 0;
   border-right: 1px solid var(--border-soft);
   position: sticky;
-  top: var(--alto-navbar);
-  height: calc(100svh - var(--alto-navbar));
+  top: var(--nav-alto);
+  height: calc(100svh - var(--nav-alto));
   overflow-y: auto;
+  view-transition-name: lateral;
 }
 
 /* Explorador de carpetas */
 .explorador { font-size: 14px; }
 .explorador ul { list-style: none; margin: 0; padding: 0; }
-.carpetas-boton { display: none; }
+.carpetas-boton, .cajon-cabecera, .cajon-fondo { display: none; }
 
 .fila-arbol {
   display: flex; align-items: center;
@@ -62,13 +66,13 @@
 .vacio-aviso .fila-arbol:hover { background: none; }
 
 /* Contenido */
-.contenido { flex: 1 1 480px; min-width: 0; max-width: 900px; padding: 28px 48px 48px; }
+.contenido { flex: 1 1 480px; min-width: 0; max-width: 900px; padding: var(--arranque) 0 64px 48px; }
 
 /* Buscador (componente SearchInput) */
 .buscador { margin-bottom: 32px; }
 
 /* Lista */
-.lista-titulo { margin: 0; font-family: inherit; font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.lista-titulo { margin: 0; font-family: inherit; font-size: clamp(20px, 1rem + 1vw, 22px); font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
 .lista-meta { margin: 4px 0 20px; color: var(--muted); font-size: 14px; }
 .lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-soft); }
 .fila a { display: flex; align-items: baseline; gap: 16px; padding: 14px; border-bottom: 1px solid var(--border-soft); color: var(--text); font-size: 15px; transition: color .15s; }
@@ -79,7 +83,7 @@
 /* Detalle */
 .ruta { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 .ruta a:hover { color: var(--text); }
-.apunte-titulo { margin: 0 0 32px; font-family: inherit; font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+.apunte-titulo { margin: 0 0 32px; font-family: inherit; font-size: clamp(26px, 1.1rem + 2.4vw, 32px); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
 
 .nota { font-size: 16px; line-height: 1.7; color: var(--text-2); overflow-wrap: anywhere; }
 .nota > :first-child { margin-top: 0; }
@@ -113,18 +117,47 @@
 .paginacion .siguiente:hover { opacity: .85; }
 .paginacion .anterior:hover { color: var(--text); }
 
-/* Móvil: la barra lateral se pliega en un botón "Carpetas" */
-@media (max-width: 760px) {
-  .lateral { flex-basis: 100%; width: 100%; position: static; height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--border-soft); padding: 12px 20px; }
+/* Móvil (<768px): la barra lateral se convierte en un botón "Carpetas" que abre un cajón. */
+@media (max-width: 767px) {
+  .lateral {
+    flex-basis: 100%; width: 100%; height: auto; padding: var(--arranque) 0 0;
+    position: static; overflow: visible; border-right: 0; view-transition-name: none;
+  }
   .carpetas-boton {
-    display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 12px;
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 14px;
     background: none; color: var(--text); font: inherit; font-size: 14px; cursor: pointer;
     border: 1px solid var(--border); border-radius: var(--radius);
   }
   .carpetas-boton .icono { color: var(--muted); }
-  .carpetas-boton[aria-expanded="true"] { margin-bottom: 8px; }
-  .explorador:not(.movil-abierto) .arbol { display: none; }
-  .contenido { padding: 28px 20px; }
-  .apunte-titulo { font-size: 26px; }
+
+  .cajon {
+    position: fixed; z-index: 210; inset: 0 auto 0 0; width: min(320px, 86vw);
+    display: flex; flex-direction: column;
+    padding: max(16px, env(safe-area-inset-top)) 12px 24px;
+    background: var(--surface); border-right: 1px solid var(--border);
+    overflow-y: auto; overscroll-behavior: contain;
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform .22s cubic-bezier(.2, .7, .2, 1), visibility 0s .22s;
+  }
+  .movil-abierto .cajon { transform: none; visibility: visible; transition: transform .22s cubic-bezier(.2, .7, .2, 1); }
+  .cajon-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding-left: 4px; }
+  .cajon-titulo { font-size: 15px; font-weight: 600; }
+  .cajon-cerrar { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: var(--radius); color: var(--muted); }
+  .cajon-cerrar:hover { color: var(--text); background: var(--surface-2); }
+  .cajon-fondo { display: block; position: fixed; z-index: 200; inset: 0; background: rgb(0 0 0 / .6); }
+  .cajon-fondo[hidden] { display: none; }
+
+  /* Filas cómodas para el dedo dentro del cajón */
+  .cajon .fila-arbol, .cajon .chevron, .cajon .chevron-hueco { height: 44px; }
+  .cajon .chevron, .cajon .chevron-hueco { width: 28px; }
+
+  .contenido { flex-basis: 100%; padding: 20px 0 48px; }
+}
+:root.cajon-abierto { overflow: hidden; }
+/* Pantallas táctiles: filas del árbol y paginación de 44px */
+@media (pointer: coarse) {
+  .fila-arbol, .chevron, .chevron-hueco { height: 44px; }
+  .chevron, .chevron-hueco { width: 28px; }
+  .paginacion a { display: inline-block; padding-block: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .fila-arbol, .chevron svg, .fila a { transition: none; } }

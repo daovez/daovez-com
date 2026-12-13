@@ -16,4 +16,5 @@ const { class: className, ...rest } = Astro.props;
   }
   .chip:hover { border-color: var(--border-strong); color: var(--text); }
   .chip[aria-pressed="true"], .chip[aria-selected="true"] { border-color: transparent; background: var(--grad); color: #fff; }
+  @media (pointer: coarse) { .chip { height: 44px; } }
 </style>

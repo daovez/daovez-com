@@ -15,11 +15,32 @@ button, summary, select { cursor: pointer; }
 .skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 300; padding: .65rem 1rem; border-radius: var(--radius); background: var(--text); color: var(--bg); }
 .skip-link:focus { top: 1rem; }
 
-/* Contenedor de página (lo pone BaseLayout). */
-.contenedor { max-width: var(--ancho, 1040px); margin: 0 auto; padding: 0 32px 64px; }
-@media (max-width: 600px) { .contenedor { padding: 0 20px 48px; } }
+@media (max-width: 600px) { :root { --marco-pad: 20px; } }
+
+/* Bloques anchos (código, tablas, PDF incrustados): desplazan dentro de su caja, nunca la página. */
+pre, table { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+iframe, embed, object, video { max-width: 100%; }
+
+/* Contenedor de página (lo pone BaseLayout): todas las páginas comparten marco y arranque.
+   --ancho limita la columna de lectura, alineada a la izquierda del marco. */
+.contenedor { max-width: var(--marco); margin: 0 auto; padding: var(--arranque) var(--marco-pad) 64px; }
+.contenedor > * { max-width: var(--ancho, none); }
+@media (max-width: 600px) { .contenedor { padding-bottom: 48px; } }
+
+/* Cambio de página fluido: transición entre documentos (sin JS). El logo, el menú y la barra
+   lateral quedan quietos; solo el contenido funde y sube un poco. */
+@view-transition { navigation: auto; }
+.site-brand { view-transition-name: marca; }
+#site-navigation { view-transition-name: menu; }
+::view-transition-group(marca), ::view-transition-group(menu), ::view-transition-group(lateral) { animation: none; }
+::view-transition-old(marca), ::view-transition-new(marca), ::view-transition-old(lateral), ::view-transition-new(lateral) { animation: none; }
+::view-transition-old(root) { animation: vt-salida 110ms ease-in both; }
+::view-transition-new(root) { animation: vt-entrada 240ms cubic-bezier(.2, .7, .2, 1) 40ms both; }
+@keyframes vt-salida { to { opacity: 0; } }
+@keyframes vt-entrada { from { opacity: 0; transform: translateY(8px); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }

@@ -31,4 +31,9 @@
 
   /* Alto que ocupa el navbar fijo (24px arriba + 44px de píldora + 24px de aire). */
   --nav-alto: calc(max(24px, env(safe-area-inset-top)) + 68px);
+
+  /* Marco común de todas las páginas: mismo ancho, mismo margen y misma línea de arranque. */
+  --marco: 1200px;
+  --marco-pad: 32px;
+  --arranque: 28px;
 }

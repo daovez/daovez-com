@@ -61,9 +61,9 @@ const fecha = actualizado(experimento);
 </BaseLayout>
 
 <style>
-  .ruta { margin: 8px 0 12px; color: var(--muted); font-size: 13px; }
+  .ruta { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
   .ruta a:hover { color: var(--text); }
-  .titulo { margin: 0; font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+  .titulo { margin: 0; font-size: clamp(26px, 1.1rem + 2.4vw, 32px); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
   .descripcion { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
 
   .ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 24px 0 0; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
@@ -102,7 +102,6 @@ const fecha = actualizado(experimento);
   .volver:hover { color: var(--text); }
 
   @media (max-width: 600px) {
-    .titulo { font-size: 26px; }
     .ficha { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

@@ -27,10 +27,18 @@ const raiz = carpeta({ clave: 'raiz', nombre: 'Apuntes', total: apuntes.length, 
 </svg>
 
 <nav class="explorador" aria-label="Carpetas de apuntes" data-modo={actual ? 'apunte' : 'lista'}>
-  <button type="button" class="carpetas-boton" aria-expanded="false" aria-controls="explorador-arbol">
+  <button type="button" class="carpetas-boton" aria-expanded="false" aria-controls="explorador-cajon">
     <Icon name="folder" class="carpetas-boton-icono" />
     Carpetas
   </button>
+  <div class="cajon-fondo" hidden></div>
+
+  <!-- En escritorio es la barra lateral; en móvil, un cajón que se abre con el botón. -->
+  <div id="explorador-cajon" class="cajon">
+  <div class="cajon-cabecera">
+    <span class="cajon-titulo">Carpetas</span>
+    <button type="button" class="cajon-cerrar" aria-label="Cerrar carpetas"><Icon name="close" size={18} /></button>
+  </div>
 
   <ul id="explorador-arbol" class="arbol">
     <li class="nodo carpeta" data-clave={raiz.clave} data-abierta="true">
@@ -111,6 +119,7 @@ const raiz = carpeta({ clave: 'raiz', nombre: 'Apuntes', total: apuntes.length, 
       </ul>
     </li>
   </ul>
+  </div>
 </nav>
 
 <script>
@@ -161,12 +170,50 @@ const raiz = carpeta({ clave: 'raiz', nombre: 'Apuntes', total: apuntes.length, 
       guardar();
     });
 
-    // Móvil: botón "Carpetas".
+    // Móvil (<768px): el botón "Carpetas" abre un cajón con el foco atrapado; Esc lo cierra.
     const botonMovil = explorador.querySelector<HTMLButtonElement>('.carpetas-boton');
-    botonMovil?.addEventListener('click', () => {
-      const abierto = botonMovil.getAttribute('aria-expanded') !== 'true';
+    const cajon = explorador.querySelector<HTMLElement>('.cajon');
+    const fondo = explorador.querySelector<HTMLElement>('.cajon-fondo');
+    const movil = matchMedia('(max-width: 767px)');
+    const enfocables = () => [...(cajon?.querySelectorAll<HTMLElement>('a[href], button') ?? [])].filter((el) => el.offsetParent !== null);
+
+    const abrirCajon = (abierto: boolean) => {
+      if (!botonMovil || !cajon || !fondo) return;
       botonMovil.setAttribute('aria-expanded', String(abierto));
       explorador.classList.toggle('movil-abierto', abierto);
+      fondo.hidden = !abierto;
+      document.documentElement.classList.toggle('cajon-abierto', abierto);
+      if (abierto) {
+        cajon.setAttribute('role', 'dialog');
+        cajon.setAttribute('aria-modal', 'true');
+        cajon.setAttribute('aria-label', 'Carpetas de apuntes');
+        (cajon.querySelector<HTMLElement>('.etiqueta[aria-current]') ?? enfocables()[0])?.focus();
+      } else {
+        cajon.removeAttribute('role');
+        cajon.removeAttribute('aria-modal');
+        cajon.removeAttribute('aria-label');
+      }
+    };
+    const cerrarCajon = () => {
+      if (!explorador.classList.contains('movil-abierto')) return;
+      abrirCajon(false);
+      botonMovil?.focus();
+    };
+
+    botonMovil?.addEventListener('click', () => abrirCajon(true));
+    fondo?.addEventListener('click', cerrarCajon);
+    explorador.querySelector('.cajon-cerrar')?.addEventListener('click', cerrarCajon);
+    movil.addEventListener('change', () => { if (!movil.matches) abrirCajon(false); });
+    document.addEventListener('keydown', (evento) => {
+      if (!explorador.classList.contains('movil-abierto')) return;
+      if (evento.key === 'Escape') { evento.preventDefault(); cerrarCajon(); return; }
+      if (evento.key !== 'Tab') return;
+      const lista = enfocables();
+      const primero = lista[0];
+      const ultimo = lista[lista.length - 1];
+      if (!primero || !ultimo) return;
+      if (evento.shiftKey && (document.activeElement === primero || !cajon?.contains(document.activeElement))) { evento.preventDefault(); ultimo.focus(); }
+      else if (!evento.shiftKey && (document.activeElement === ultimo || !cajon?.contains(document.activeElement))) { evento.preventDefault(); primero.focus(); }
     });
   }
 </script>
