@@ -1,14 +1,15 @@
 ---
 import SearchInput from '../ui/SearchInput.astro';
-// Buscador global: apuntes, recursos y lab. El índice (/buscar.json) se genera en el build.
+import Icon from '../ui/Icon.astro';
+// Buscador global: apuntes, recursos, lab y diccionario. El índice (/buscar.json) se genera en el build.
 ---
 <div class="buscador">
   <SearchInput
     id="buscar-global"
-    label="Buscar en apuntes, recursos y lab"
+    label="Buscar en apuntes, recursos, lab y diccionario"
     tamano="lg"
     atajo="Ctrl K"
-    placeholder="Buscar en apuntes, recursos y lab"
+    placeholder="Buscar en apuntes, recursos, lab y diccionario"
     role="combobox"
     aria-expanded="false"
     aria-controls="buscar-resultados"
@@ -17,6 +18,8 @@ import SearchInput from '../ui/SearchInput.astro';
     autofocus
   />
   <div id="buscar-resultados" class="resultados" role="listbox" aria-label="Resultados" hidden></div>
+  <!-- Icono que el script clona en los resultados del diccionario -->
+  <template id="icono-diccionario"><Icon name="diccionario" size={16} strokeWidth={1.5} class="icono-resultado" /></template>
 </div>
 
 <style>
@@ -30,6 +33,8 @@ import SearchInput from '../ui/SearchInput.astro';
   .resultados :global(.grupo) { margin: 0; padding: 10px 10px 4px; color: var(--muted); font-size: 12px; }
   .resultados :global(.opcion) { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 10px; border-radius: var(--radius-xs); color: var(--text); font-size: 14px; }
   .resultados :global(.opcion[aria-selected="true"]), .resultados :global(.opcion:hover) { background: var(--surface-2); }
+  .resultados :global(.nombre) { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .resultados :global(.icono-resultado) { flex: none; color: var(--muted); }
   .resultados :global(.etiquetas) { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); font-size: 12px; }
   .resultados :global(.sin-resultados) { margin: 0; padding: 12px 10px; color: var(--muted); font-size: 14px; }
 </style>
@@ -41,6 +46,7 @@ import SearchInput from '../ui/SearchInput.astro';
 
   const input = document.getElementById('buscar-global') as HTMLInputElement | null;
   const panel = document.getElementById('buscar-resultados');
+  const iconoDiccionario = document.getElementById('icono-diccionario') as HTMLTemplateElement | null;
 
   if (input && panel) {
     const atajo = input.parentElement?.querySelector('.atajo');
@@ -78,7 +84,7 @@ import SearchInput from '../ui/SearchInput.astro';
         vacio.textContent = 'Sin resultados';
         panel.append(vacio);
       }
-      for (const tipo of ['Apuntes', 'Recursos', 'Lab']) {
+      for (const tipo of ['Apuntes', 'Recursos', 'Lab', 'Diccionario']) {
         const delTipo = encontrados.filter((e) => e.tipo === tipo).slice(0, 6);
         if (delTipo.length === 0) continue;
         const grupo = document.createElement('div');
@@ -98,7 +104,9 @@ import SearchInput from '../ui/SearchInput.astro';
           opcion.setAttribute('aria-selected', 'false');
           if (/^https?:/.test(e.ruta)) { opcion.target = '_blank'; opcion.rel = 'noopener noreferrer'; }
           const nombre = document.createElement('span');
-          nombre.textContent = e.titulo;
+          nombre.className = 'nombre';
+          if (e.tipo === 'Diccionario' && iconoDiccionario) nombre.append(iconoDiccionario.content.cloneNode(true));
+          nombre.append(e.titulo);
           const etiquetas = document.createElement('span');
           etiquetas.className = 'etiquetas';
           etiquetas.textContent = e.tags.slice(0, 3).join(' · ');

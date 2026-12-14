@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Card from '../../components/ui/Card.astro';
+import Icon from '../../components/ui/Icon.astro';
+import '../../styles/apuntes.css';
+import { render } from 'astro:content';
+import { apuntesPublicados, slugApunte, nombresCategoria, nombreSerie, type Apunte } from '../../lib/notes';
+import { terminos, urlTermino, resolverRelacionados, resolverApunte, type Termino } from '../../lib/diccionario';
+
+export async function getStaticPaths() {
+  const todos = await terminos();
+  const apuntes = await apuntesPublicados();
+  return todos.map((termino) => ({
+    params: { slug: termino.id },
+    props: { termino, relacionados: resolverRelacionados(termino, todos), apunte: resolverApunte(termino, apuntes) },
+  }));
+}
+
+interface Props { termino: Termino; relacionados: Termino[]; apunte?: Apunte; }
+const { termino, relacionados, apunte } = Astro.props;
+const { Content } = await render(termino);
+const { termino: nombre, definicion, categoria, lenguaje } = termino.data;
+const tieneCuerpo = Boolean(termino.body?.trim());
+---
+<BaseLayout title={nombre} description={definicion} ancho={760}>
+  <article>
+    <p class="ruta"><a href="/diccionario">Diccionario</a> / {nombre}</p>
+    <h1 class="dic-titulo">{nombre}</h1>
+    <ul class="tags etiquetas" aria-label="Clasificación">
+      <li class="tag">{nombresCategoria[categoria]}</li>
+      {lenguaje && <li class="tag">{lenguaje}</li>}
+    </ul>
+    <p class="definicion">{definicion}</p>
+
+    {tieneCuerpo && <div class="nota explicacion"><Content /></div>}
+
+    {relacionados.length > 0 && (
+      <section class="bloque" aria-labelledby="relacionados-titulo">
+        <h2 id="relacionados-titulo" class="bloque-titulo">Términos relacionados</h2>
+        <ul class="relacionados">
+          {relacionados.map((r) => <li><a class="pildora" href={urlTermino(r)}>{r.data.termino}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    {apunte && (
+      <Card as="a" href={`/apuntes/${slugApunte(apunte)}`} borde="hover" class="apunte">
+        <span class="apunte-interior">
+          <Icon name="file" size={18} class="apunte-icono" />
+          <span class="apunte-textos">
+            <span class="apunte-etiqueta">Apunte relacionado{apunte.data.serie && ` · ${nombreSerie(apunte.data.serie)}`}</span>
+            <span class="apunte-nombre">{apunte.data.titulo}</span>
+          </span>
+          <Icon name="arrow-right" size={16} strokeWidth={2} class="apunte-flecha" />
+        </span>
+      </Card>
+    )}
+
+    <a href="/diccionario" class="volver">← Volver al diccionario</a>
+  </article>
+</BaseLayout>
+
+<style>
+  .dic-titulo { margin: 0; font-size: clamp(30px, 1.2rem + 3vw, 40px); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
+  .etiquetas { margin-top: 14px; }
+  .definicion { margin: 20px 0 0; color: var(--text); font-size: 18px; line-height: 1.6; }
+  .explicacion { margin-top: 28px; padding-top: 4px; }
+
+  .bloque { margin-top: 40px; }
+  .bloque-titulo { margin: 0 0 12px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .relacionados { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .pildora { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--text-2); font-size: 13px; transition: border-color .15s, color .15s; }
+  .pildora:hover { border-color: var(--border-strong); color: var(--text); }
+  @media (pointer: coarse) { .pildora { height: 44px; } }
+
+  article > :global(.apunte) { margin-top: 32px; }
+  .apunte-interior { display: flex; align-items: center; gap: 14px; padding: 15px 18px; }
+  .apunte-interior :global(.apunte-icono) { flex: none; width: 18px; height: 18px; color: var(--muted); stroke: currentColor; }
+  .apunte-textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .apunte-etiqueta { color: var(--muted); font-size: 12px; }
+  .apunte-nombre { font-size: 15px; font-weight: 500; }
+  .apunte-interior :global(.apunte-flecha) { flex: none; color: var(--muted); stroke: currentColor; }
+
+  .volver { display: inline-block; margin-top: 40px; color: var(--muted); font-size: 14px; }
+  .volver:hover { color: var(--text); }
+</style>

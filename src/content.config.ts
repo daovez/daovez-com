@@ -55,4 +55,24 @@ const recursos = defineCollection({
   }),
 });
 
-export const collections = { apuntes, lab, recursos };
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Usa minúsculas, números y guiones (p. ej. "try-catch")');
+
+const diccionario = defineCollection({
+  // src/content/diccionario/<slug>.md — los archivos que empiezan por "_" (la plantilla) no se publican.
+  loader: glob({ base: './src/content/diccionario', pattern: ['**/*.md', '!**/_*.md'] }),
+  schema: z.object({
+    termino: z.string().min(1),
+    definicion: z.string().min(1).max(280),
+    categoria: z.enum(categorias),
+    lenguaje: z.string().min(1).optional(),
+    // Slugs de otros términos (nombre del archivo sin .md).
+    relacionados: z.array(slug).default([]),
+    // Apunte relacionado: su slug completo ("programacion/java-desde-cero/excepciones") o solo el final ("excepciones").
+    apunte: z.string().regex(/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/).optional(),
+    // Otras formas con las que aparece en los apuntes (plurales, en inglés…), para el enlace automático.
+    alias: z.array(z.string().min(1)).default([]),
+    fecha: z.coerce.date(),
+  }),
+});
+
+export const collections = { apuntes, lab, recursos, diccionario };

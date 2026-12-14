@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FolderTree from '../../components/FolderTree.astro';
+import EnlazarTerminos from '../../components/EnlazarTerminos.astro';
 import '../../styles/apuntes.css';
 import { render } from 'astro:content';
 import { apuntesPublicados, slugApunte, nombresCategoria, nombreSerie, urlLista, type Apunte } from '../../lib/notes';
@@ -38,7 +39,7 @@ const url = (a: Apunte) => `/apuntes/${slugApunte(a)}`;
       {serie && <> / <a href={urlLista(categoria, serie)}>{nombreSerie(serie)}</a></>}
     </p>
     <h1 class="apunte-titulo">{titulo}</h1>
-    <div class="nota"><Content /></div>
+    <div class="nota"><EnlazarTerminos><Content /></EnlazarTerminos></div>
 
     {(anterior || siguiente) && (
       <nav class="paginacion" aria-label="Apuntes de la serie">

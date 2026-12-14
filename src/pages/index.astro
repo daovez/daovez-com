@@ -7,6 +7,7 @@ import Card from '../components/ui/Card.astro';
 import Icon from '../components/ui/Icon.astro';
 import { apuntesPublicados, arbol, slugApunte, ordenApunte, nombreSerie, urlLista } from '../lib/notes';
 import { experimentos, urlExperimento, nombresEstado } from '../lib/lab';
+import { terminosRecientes, urlTermino, etiquetaTermino } from '../lib/diccionario';
 
 const apuntes = await apuntesPublicados();
 const recientes = [...apuntes]
@@ -14,6 +15,7 @@ const recientes = [...apuntes]
   .slice(0, 5);
 const carpetas = arbol(apuntes);
 // En curso o parados, los 3 actualizados más recientemente (experimentos() ya viene ordenado).
+const ultimosTerminos = await terminosRecientes(3);
 const enMarcha = (await experimentos()).filter((e) => e.data.estado === 'en-curso' || e.data.estado === 'parado').slice(0, 3);
 ---
 <BaseLayout title="Inicio" description="Panel de arranque: buscador, apuntes recientes, carpetas, lab en marcha y nota rápida.">
@@ -63,6 +65,28 @@ const enMarcha = (await experimentos()).filter((e) => e.data.estado === 'en-curs
           </ul>
         </section>
 
+        <section aria-labelledby="dic-titulo">
+          <div class="cabecera">
+            <h2 id="dic-titulo" class="con-icono"><Icon name="diccionario" size={18} strokeWidth={1.5} class="dic-icono" />Diccionario</h2>
+            <a href="/diccionario" class="ver-todos">Ver todo</a>
+          </div>
+          {ultimosTerminos.length > 0 ? (
+            <ul class="lab dic">
+              {ultimosTerminos.map((t) => (
+                <li>
+                  <a href={urlTermino(t)}>
+                    <span class="textos">
+                      <span class="titulo">{t.data.termino}</span>
+                      <span class="subtitulo">{t.data.definicion}</span>
+                    </span>
+                    <span class="estado">{etiquetaTermino(t)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : <p class="vacio">Todavía no hay términos.</p>}
+        </section>
+
         <section aria-labelledby="lab-titulo">
           <h2 id="lab-titulo">Lab en marcha</h2>
           {enMarcha.length > 0 ? (
@@ -100,6 +124,8 @@ const enMarcha = (await experimentos()).filter((e) => e.data.estado === 'en-curs
   .vacio { margin: 0; color: var(--muted); font-size: 13px; }
   ul { list-style: none; margin: 0; padding: 0; }
   .icono-gris { flex: none; color: var(--muted); }
+  .con-icono { display: flex; align-items: center; gap: 8px; }
+  .con-icono :global(.dic-icono) { flex: none; color: var(--accent); }
 
   /* Recientes */
   .recientes { border-top: 1px solid var(--border-soft); }

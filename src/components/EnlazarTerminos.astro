@@ -1,0 +1,17 @@
+---
+import { terminos, urlTermino } from '../lib/diccionario';
+import { enlazarTerminos } from '../lib/enlazar-terminos';
+
+/**
+ * Envuelve el contenido de un apunte y enlaza la primera aparición de cada término del diccionario,
+ * con su definición corta en un tooltip. Todo ocurre en el build.
+ */
+const html = await Astro.slots.render('default');
+const lista = (await terminos()).map((t) => ({
+  id: t.id,
+  url: urlTermino(t),
+  definicion: t.data.definicion,
+  formas: [t.data.termino, ...t.data.alias],
+}));
+---
+<Fragment set:html={enlazarTerminos(html, lista)} />

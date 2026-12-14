@@ -97,6 +97,20 @@
 .nota li::marker { color: var(--muted); }
 .nota strong { color: var(--text); font-weight: 600; }
 .nota a { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; text-decoration: underline; text-decoration-color: rgb(217 70 239 / .6); text-underline-offset: 3px; }
+/* Términos del diccionario: enlace sutil (subrayado punteado) con la definición en un tooltip */
+.nota .termino { position: relative; }
+.nota .termino > a { background: none; color: inherit; text-decoration: underline dotted; text-decoration-color: var(--dim); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.nota .termino > a:hover, .nota .termino > a:focus-visible { color: var(--text); text-decoration-color: var(--accent); }
+.termino-tip {
+  display: none; position: absolute; z-index: 30; left: 0; bottom: calc(100% + 8px);
+  width: max-content; max-width: min(300px, 80vw); padding: 9px 12px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-xs);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .55); color: var(--text-2); font-size: 13px; font-weight: 400; line-height: 1.5;
+  white-space: normal; pointer-events: none;
+}
+@media (hover: hover) { .termino:hover > .termino-tip { display: block; } }
+.termino:has(> a:focus-visible) > .termino-tip { display: block; }
+
 .nota hr { border: 0; border-top: 1px solid var(--border-soft); margin: 2em 0; }
 .nota blockquote { padding-left: 16px; border-left: 2px solid; border-image: var(--grad-v) 1; color: var(--muted); }
 .nota :not(pre) > code { font-family: var(--mono); font-size: .875em; padding: .15em .35em; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); }

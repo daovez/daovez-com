@@ -2,6 +2,9 @@
 @import "./tokens.css";
 @import "./ui.css";
 
+/* Tipografía del menú (navbar y filtros) */
+@font-face { font-family: Ubuntu; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/ubuntu-latin-400.woff2) format('woff2'); }
+
 :root { color-scheme: dark; background: var(--bg); color: var(--text); font-family: var(--font); }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scrollbar-gutter: stable; }
